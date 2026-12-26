@@ -170,9 +170,6 @@ dependencies {
     implementation(libs.androidx.biometric)
     implementation(libs.converter.moshi)
 
-    // Google AdMob
-    implementation(libs.play.services.ads)
-
 
     // Coroutines
     implementation(libs.kotlinx.coroutines.android)

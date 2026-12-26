@@ -136,23 +136,10 @@ fun FoldersScreen(
                 )
             }
 
-            // Folder cards with an ad slipped in after every few folders
-            val folderFeed = com.example.ads.withAdSlots(displayedFolders, com.example.ads.AdMobConfig.FOLDER_EVERY)
-            itemsIndexed(
-                folderFeed,
-                key = { _, e ->
-                    when (e) {
-                        is com.example.ads.FeedEntry.Item -> e.value.path
-                        is com.example.ads.FeedEntry.AdSlot -> "folder_ad_${e.index}"
-                    }
-                }
-            ) { idx, entry ->
-                when (entry) {
-                    is com.example.ads.FeedEntry.Item -> {
-                        val folder = entry.value
+            itemsIndexed(displayedFolders, key = { _, f -> f.path }) { idx, folder ->
                         val pos = groupPos(
-                            prevIsRow = folderFeed.getOrNull(idx - 1) is com.example.ads.FeedEntry.Item,
-                            nextIsRow = folderFeed.getOrNull(idx + 1) is com.example.ads.FeedEntry.Item
+                            prevIsRow = idx > 0,
+                            nextIsRow = idx < displayedFolders.lastIndex
                         )
                         FolderCard(
                             position = pos,
@@ -167,10 +154,6 @@ fun FoldersScreen(
                                 bottom = if (pos == GroupPos.Single || pos == GroupPos.Last) 12.dp else 0.dp
                             )
                         )
-                    }
-                    is com.example.ads.FeedEntry.AdSlot ->
-                        com.example.ads.InFeedAd(slotKey = "folders_${entry.index}")
-                }
             }
         }
     }

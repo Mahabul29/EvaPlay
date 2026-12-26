@@ -172,12 +172,6 @@ fun VideosScreen(
                 )
             }
         } else {
-            // 5 videos, small ad, 5 videos, small ad ... (no limit). Grid uses 6 so the 2 columns stay even.
-            val feed = com.example.ads.withAdSlots(
-                displayedVideos,
-                if (isGrid) com.example.ads.AdMobConfig.VIDEO_GRID_EVERY else com.example.ads.AdMobConfig.VIDEO_EVERY,
-                com.example.ads.AdMobConfig.UNLIMITED
-            )
             if (isGrid) {
                 LazyVerticalGrid(
                     columns = GridCells.Fixed(2),
@@ -191,20 +185,8 @@ fun VideosScreen(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    items(
-                        feed,
-                        key = { e -> when (e) {
-                            is com.example.ads.FeedEntry.Item -> e.value.uriString
-                            is com.example.ads.FeedEntry.AdSlot -> "videos_grid_ad_${e.index}"
-                        } },
-                        span = { e -> if (e is com.example.ads.FeedEntry.AdSlot) GridItemSpan(maxLineSpan) else GridItemSpan(1) }
-                    ) { entry ->
-                        when (entry) {
-                            is com.example.ads.FeedEntry.AdSlot ->
-                                com.example.ads.InFeedAd(slotKey = "videos_grid_${entry.index}", small = true)
-                            is com.example.ads.FeedEntry.Item -> {
-                                val video = entry.value
-                        VideoGridCard(
+                    items(displayedVideos, key = { it.uriString }) { video ->
+                                VideoGridCard(
                             video = video,
                             isSelectionMode = isSelecting,
                             isSelected = video.uriString in selectedUris,
@@ -221,8 +203,6 @@ fun VideosScreen(
                             },
                             onMenuClick = { viewModel.openActionSheet(video) }
                         )
-                            }
-                        }
                     }
                 }
             } else {
@@ -235,21 +215,10 @@ fun VideosScreen(
                         bottom = 80.dp
                     )
                 ) {
-                    itemsIndexed(
-                        feed,
-                        key = { _, e -> when (e) {
-                            is com.example.ads.FeedEntry.Item -> e.value.uriString
-                            is com.example.ads.FeedEntry.AdSlot -> "videos_list_ad_${e.index}"
-                        } }
-                    ) { idx, entry ->
-                        when (entry) {
-                            is com.example.ads.FeedEntry.AdSlot ->
-                                com.example.ads.InFeedAd(slotKey = "videos_list_${entry.index}", small = true)
-                            is com.example.ads.FeedEntry.Item -> {
-                                val video = entry.value
+                    itemsIndexed(displayedVideos, key = { _, v -> v.uriString }) { idx, video ->
                                 val pos = groupPos(
-                                    prevIsRow = feed.getOrNull(idx - 1) is com.example.ads.FeedEntry.Item,
-                                    nextIsRow = feed.getOrNull(idx + 1) is com.example.ads.FeedEntry.Item
+                                    prevIsRow = idx > 0,
+                                    nextIsRow = idx < displayedVideos.lastIndex
                                 )
                         VideoListCard(
                             position = pos,
@@ -270,8 +239,6 @@ fun VideosScreen(
                             onMenuClick = { viewModel.openActionSheet(video) },
                             modifier = Modifier.padding(bottom = if (pos == GroupPos.Single || pos == GroupPos.Last) 12.dp else 0.dp)
                         )
-                            }
-                        }
                     }
                 }
             }

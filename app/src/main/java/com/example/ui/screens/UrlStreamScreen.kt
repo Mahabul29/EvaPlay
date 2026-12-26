@@ -540,13 +540,6 @@ fun UrlStreamScreen(
             }
         }
         } // end tab content
-
-        // Ad at the bottom of the URL Stream screen
-        com.example.ads.AdMobBanner(
-            unitId = com.example.ads.AdMobUnits.LITTLE_BANNER,
-            size = com.example.ads.AdMobSize.SMALL,
-            modifier = Modifier.padding(vertical = 4.dp)
-        )
     }
 }
 
