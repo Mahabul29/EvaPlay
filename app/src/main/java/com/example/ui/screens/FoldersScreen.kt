@@ -136,6 +136,14 @@ fun FoldersScreen(
                 )
             }
 
+            // Monetag ad above the folder list
+            item(key = "monetag_home") {
+                com.example.ads.MonetagAd(
+                    zoneId = com.example.ads.MonetagConfig.ZONE_HOME,
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 10.dp)
+                )
+            }
+
             itemsIndexed(displayedFolders, key = { _, f -> f.path }) { idx, folder ->
                         val pos = groupPos(
                             prevIsRow = idx > 0,
