@@ -23,7 +23,7 @@ import java.net.URL
 object AppUpdater {
     // Change these two if your releases live in a different repository.
     private const val OWNER = "Mahabul29"
-    private const val REPO = "EvaPlayer"
+    private const val REPO = "EvaPlay"
 
     class UpdateInfo(
         val versionName: String,
@@ -126,7 +126,7 @@ object AppUpdater {
 
     /**
      * Opens Android's installer for the downloaded APK. Android never allows a silent install:
-     * the user must tap "Install", and on first use allow "Install unknown apps" for CastPlayer.
+     * the user must tap "Install", and on first use allow "Install unknown apps" for EVAPLAY.
      */
     fun install(context: Context, apk: File): InstallResult {
         return try {

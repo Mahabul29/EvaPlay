@@ -54,7 +54,7 @@ class EvaPlayerApplication : Application(), ImageLoaderFactory {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 PLAYBACK_CHANNEL_ID,
-                "CastPlayer Media Playback",
+                "EVAPLAY Media Playback",
                 NotificationManager.IMPORTANCE_LOW
             ).apply {
                 description = "Shows media controls for background video and music playback"
@@ -64,7 +64,7 @@ class EvaPlayerApplication : Application(), ImageLoaderFactory {
             manager?.createNotificationChannel(
                 NotificationChannel(
                     DOWNLOAD_CHANNEL_ID,
-                    "CastPlayer Downloads",
+                    "EVAPLAY Downloads",
                     NotificationManager.IMPORTANCE_LOW
                 ).apply { description = "Progress of video downloads" }
             )

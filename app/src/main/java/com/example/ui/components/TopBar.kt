@@ -54,7 +54,7 @@ import com.example.ui.viewmodel.SortMode
 
 /**
  * App top bar.
- *  - Home / Videos: text-only "CastPlayer" on the left, Cast + Search + 3-dot on the right.
+ *  - Home / Videos: text-only "EVAPLAY" on the left, Cast + Search + 3-dot on the right.
  *  - The 3-dot menu holds Sort by (opens the PLAYit-style sheet), Refresh and Settings.
  *  - Sub screens: back arrow + title.
  */
@@ -63,7 +63,7 @@ val LocalSheetOpen = androidx.compose.runtime.compositionLocalOf { false }
 
 @Composable
 fun EvaTopBar(
-    title: String = "CastPlayer",
+    title: String = "EVAPLAY",
     canNavigateBack: Boolean = false,
     onNavigateBack: () -> Unit = {},
     isSearchOpen: Boolean = false,
@@ -141,14 +141,14 @@ fun EvaTopBar(
                     }
                 }
 
-                val isBrand = !canNavigateBack && title == "CastPlayer"
+                val isBrand = !canNavigateBack && title == "EVAPLAY"
                 if (isBrand) {
                     // Plain logo (no glass effect)
                     Box(modifier = Modifier.weight(1f)) {
                         Text(
                             text = buildAnnotatedString {
-                                withStyle(SpanStyle(color = TextPrimary)) { append("Cast") }
-                                withStyle(SpanStyle(color = GreenAccent)) { append("PLAYER") }
+                                withStyle(SpanStyle(color = TextPrimary)) { append("EVA") }
+                                withStyle(SpanStyle(color = GreenAccent)) { append("PLAY") }
                             },
                             fontSize = 22.sp,
                             fontWeight = FontWeight.ExtraBold,

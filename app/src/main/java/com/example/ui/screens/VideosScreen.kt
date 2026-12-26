@@ -86,7 +86,7 @@ fun VideosScreen(
             VideoSelectionTopBar(viewModel = viewModel, videos = displayedVideos)
         } else {
             EvaTopBar(
-                title = "CastPlayer",
+                title = "EVAPLAY",
                 isSearchOpen = isSearchOpen,
                 searchQuery = searchQuery,
                 onSearchQueryChange = { viewModel.setSearchQuery(it) },

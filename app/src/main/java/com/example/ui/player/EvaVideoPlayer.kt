@@ -204,7 +204,7 @@ fun EvaVideoPlayer(
             .setAllowCrossProtocolRedirects(true)
             .setConnectTimeoutMs(15_000)
             .setReadTimeoutMs(20_000)
-            .setUserAgent("Mozilla/5.0 (Linux; Android) CastPlayer")
+            .setUserAgent("Mozilla/5.0 (Linux; Android) EVAPLAY")
         // evadl:// = a file that is still downloading (play while downloading)
         val dataSourceFactory = com.example.data.RoutingDataSourceFactory(
             androidx.media3.datasource.DefaultDataSource.Factory(context, httpFactory)
@@ -1588,7 +1588,7 @@ private fun takePlayerScreenshot(context: Context, video: VideoItem) {
             textSize = 28f
             isAntiAlias = true
         }
-        canvas.drawText("CastPlayer: ${video.title}", 40f, 180f, textPaint)
+        canvas.drawText("EVAPLAY: ${video.title}", 40f, 180f, textPaint)
 
         FileOutputStream(destFile).use { out ->
             bitmap.compress(Bitmap.CompressFormat.JPEG, 90, out)

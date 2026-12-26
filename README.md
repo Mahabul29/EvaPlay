@@ -1,22 +1,18 @@
-# 🎬 CastPlayer
+# 🎬 EVAPLAY
 
 A native Android video and music player built with Kotlin, Jetpack Compose and Media3 ExoPlayer.
 
 ## 📥 Download
 
-[
+[![Download APK](https://img.shields.io/badge/Download-APK-0088FF?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Mahabul29/EvaPlay/releases/latest/download/EVAPLAY.apk)
 
-![Download APK](https://img.shields.io/badge/Download-APK-00E676?style=for-the-badge&logo=android&logoColor=black)
+**Direct link:** https://github.com/Mahabul29/EvaPlay/releases/latest/download/EVAPLAY.apk
 
-](https://github.com/Mahabul29/Gsgsh/releases/latest/download/EvaPlayer.apk)
-
-**Direct link:** https://github.com/Mahabul29/Gsgsh/releases/latest/download/EvaPlayer.apk
-
-All versions: [Releases](https://github.com/Mahabul29/Gsgsh/releases)
+All versions: [Releases](https://github.com/Mahabul29/EvaPlay/releases)
 
 ### How to install
 1. Tap the **Download** button above (turn off your VPN if the download stalls).
-2. Open the downloaded `CastPlayer.apk`.
+2. Open the downloaded `EVAPLAY.apk`.
 3. If Android blocks it, allow **Install from this source**.
 4. If Play Protect warns you, tap **Install anyway**.
 5. Open the app and allow the permissions it asks for.
@@ -24,8 +20,8 @@ All versions: [Releases](https://github.com/Mahabul29/Gsgsh/releases)
 Requires Android 7.0 or newer.
 
 ### Download not working?
-- Open [Releases](https://github.com/Mahabul29/Gsgsh/releases), pick the latest version, and tap the `.apk` under **Assets**.
-- If there is no release yet, open the [Actions](https://github.com/Mahabul29/Gsgsh/actions) tab and wait for the latest build to finish with a green check.
+- Open [Releases](https://github.com/Mahabul29/EvaPlay/releases), pick the latest version, and tap the `.apk` under **Assets**.
+- If there is no release yet, open the [Actions](https://github.com/Mahabul29/EvaPlay/actions) tab and wait for the latest build to finish with a green check.
 - A download stuck at 0 B means the file was not published yet or the connection dropped. Delete it and try again.
 - "App not installed" usually means the file is incomplete. Download it again.
 
@@ -64,7 +60,7 @@ Android asks the receiver to confirm the Wi-Fi connection once (Android 10 and n
 
 ## 🔄 Auto build
 
-Every push to `main` builds a new APK with GitHub Actions and publishes it in [Releases](https://github.com/Mahabul29/Gsgsh/releases).
+Every push to `main` builds a new APK with GitHub Actions and publishes it in [Releases](https://github.com/Mahabul29/EvaPlay/releases).
 
 ---
 

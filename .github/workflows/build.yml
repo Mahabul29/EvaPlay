@@ -40,25 +40,25 @@ jobs:
         run: |
           APK=$(find app/build/outputs/apk/github/debug -name "*.apk" | head -n 1)
           echo "Found APK: $APK"
-          cp "$APK" "CastPlayer.apk"
+          cp "$APK" "EVAPLAY.apk"
           AMZ=$(find app/build/outputs/apk/amazon/release -name "*.apk" | head -n 1)
           echo "Found Amazon APK: $AMZ"
-          cp "$AMZ" "CastPlayer-amazon.apk"
+          cp "$AMZ" "EVAPLAY-amazon.apk"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         continue-on-error: true
         with:
           retention-days: 1
-          name: CastPlayer-debug-apk
-          path: CastPlayer.apk
+          name: EVAPLAY-debug-apk
+          path: EVAPLAY.apk
 
       - name: Publish release
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ github.run_number }}
-          name: CastPlayer v${{ github.run_number }}
+          name: EVAPLAY v${{ github.run_number }}
           files: |
-            CastPlayer.apk
-            CastPlayer-amazon.apk
+            EVAPLAY.apk
+            EVAPLAY-amazon.apk

@@ -213,7 +213,7 @@ object UrlDownloads {
             c.connectTimeout = 15000
             c.readTimeout = 30000
             c.instanceFollowRedirects = false
-            c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) CastPlayer")
+            c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) EVAPLAY")
             if (offset > 0) c.setRequestProperty("Range", "bytes=$offset-")
             c.connect()
             val code = c.responseCode

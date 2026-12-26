@@ -98,7 +98,7 @@ class MainActivity : ComponentActivity() {
             mediaPermissionLauncher.launch(mediaPermissions)
         }
 
-        // Handle "Open with CastPlayer" from Intent
+        // Handle "Open with EVAPLAY" from Intent
         handleIncomingIntent(intent)
 
         setContent {
@@ -236,7 +236,7 @@ class MainActivity : ComponentActivity() {
                 ?: intent.getStringExtra(Intent.EXTRA_TITLE)
                 ?: intent.getStringExtra("S.title")
             val filename = if (!extraTitle.isNullOrBlank()) extraTitle else (data.lastPathSegment ?: "External Video")
-            // "Download From CastPlayer" link: open the app and start downloading instead of playing
+            // "Download From EVAPLAY" link: open the app and start downloading instead of playing
             val wantsDownload = intent.getBooleanExtra("download", false) ||
                 intent.getBooleanExtra("B.download", false)
             if (wantsDownload && (urlString.startsWith("http://") || urlString.startsWith("https://"))) {
@@ -269,7 +269,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-/** Opening screen: the CastPlayer logo and name on black. */
+/** Opening screen: the EVAPLAY logo and name on black. */
 @Composable
 private fun EvaSplash() {
     androidx.compose.foundation.layout.Box(
@@ -282,7 +282,7 @@ private fun EvaSplash() {
     ) {
         androidx.compose.foundation.Image(
             painter = painterResource(R.drawable.splash_castplayer),
-            contentDescription = "CastPlayer",
+            contentDescription = "EVAPLAY",
             // fits both portrait and landscape
             contentScale = androidx.compose.ui.layout.ContentScale.Fit,
             modifier = Modifier

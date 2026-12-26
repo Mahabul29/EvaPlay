@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "CastPlayer"
+rootProject.name = "EVAPLAY"
 
 include(":app")
