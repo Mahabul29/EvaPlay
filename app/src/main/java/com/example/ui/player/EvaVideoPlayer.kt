@@ -1011,7 +1011,7 @@ fun EvaVideoPlayer(
                             Icon(imageVector = Icons.Default.Translate, contentDescription = "Audio Language", tint = Color.White, modifier = Modifier.size(25.dp))
                         }
                         IconButton(onClick = { showQueueSheet = true }, modifier = Modifier.size(46.dp)) {
-                            Icon(imageVector = Icons.Default.Folder, contentDescription = "Queue", tint = Color.White, modifier = Modifier.size(25.dp))
+                            Icon(painter = androidx.compose.ui.res.painterResource(com.example.R.drawable.ic_play_queue), contentDescription = "Queue", tint = Color.White, modifier = Modifier.size(25.dp))
                         }
                     }
 
