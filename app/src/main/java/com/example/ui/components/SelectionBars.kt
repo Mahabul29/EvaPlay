@@ -12,7 +12,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.statusBarsIgnoringVisibility
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.filled.Edit
@@ -59,6 +62,7 @@ import com.example.ui.viewmodel.MainViewModel
 import java.io.File
 
 /** Replaces the normal top bar while videos are selected. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SelectionTopBar(
     selectedCount: Int,
@@ -71,7 +75,7 @@ fun SelectionTopBar(
         modifier = Modifier
             .fillMaxWidth()
             .background(DarkSurface)
-            .statusBarsPadding()
+            .windowInsetsPadding(WindowInsets.statusBarsIgnoringVisibility)
             .height(56.dp)
     ) {
         Row(
@@ -105,6 +109,7 @@ fun SelectionTopBar(
  * MX-style selection bar: "1 / 9 Selected", Play, Info (single item) and a 3-dot menu.
  * [videos] is the list currently visible on screen (used for "Select all").
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun VideoSelectionTopBar(
     viewModel: MainViewModel,
@@ -120,7 +125,7 @@ fun VideoSelectionTopBar(
         modifier = Modifier
             .fillMaxWidth()
             .background(DarkSurface)
-            .statusBarsPadding()
+            .windowInsetsPadding(WindowInsets.statusBarsIgnoringVisibility)
             .height(56.dp)
     ) {
         Row(
