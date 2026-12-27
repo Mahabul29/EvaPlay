@@ -28,13 +28,17 @@ jobs:
 
       - name: Build APK
         run: |
-          gradle assembleGithubDebug assembleAmazonRelease --console=plain > build.log 2>&1 || {
+          gradle testGithubDebugUnitTest --tests com.example.SeekTmpTest assembleGithubDebug assembleAmazonRelease --console=plain -i > build.log 2>&1 || {
+            grep -E "SeekTmpTest|AssertionError|Exception|seek .* ->" build.log | head -30
             echo "BUILD FAILED. Kotlin errors:"
             grep -E "^e: " build.log | sed "s#file://$GITHUB_WORKSPACE/##" | sed 's/^/::error::/'
             echo "---- Last 40 lines of the log ----"
             tail -n 40 build.log
             exit 1
           }
+
+      - name: Show seek test
+        run: grep -E "SeekTmpTest|seek [0-9]+ s" build.log | head -20
 
       - name: Rename APK
         run: |

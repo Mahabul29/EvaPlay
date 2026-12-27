@@ -211,7 +211,7 @@ fun EvaVideoPlayer(
         )
         ExoPlayer.Builder(context, renderersFactory)
             .setMediaSourceFactory(
-                androidx.media3.exoplayer.source.DefaultMediaSourceFactory(dataSourceFactory)
+                androidx.media3.exoplayer.source.DefaultMediaSourceFactory(dataSourceFactory, SeekableMkvExtractorsFactory())
             )
             .build().apply {
             playWhenReady = true
