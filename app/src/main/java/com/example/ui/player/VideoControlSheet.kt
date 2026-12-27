@@ -300,7 +300,7 @@ fun VideoControlSheet(
                             Box(
                                 contentAlignment = Alignment.Center,
                                 modifier = Modifier
-                                    .size(50.dp)
+                                    .size(40.dp)
                                     .clip(CircleShape)
                                     .background(if (item.isActive) GreenAccent.copy(alpha = 0.28f) else Color(0x24FFFFFF))
                             ) {
@@ -308,7 +308,7 @@ fun VideoControlSheet(
                                     imageVector = item.icon,
                                     contentDescription = item.title,
                                     tint = if (item.isActive) GreenAccent else Color.White,
-                                    modifier = Modifier.size(25.dp)
+                                    modifier = Modifier.size(20.dp)
                                 )
                             }
                             Spacer(modifier = Modifier.height(4.dp))

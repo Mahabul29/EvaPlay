@@ -65,8 +65,8 @@ import com.example.ui.theme.TextPrimary
 import com.example.ui.theme.TextSecondary
 
 /**
- * Left-side panel used by every player popup (audio, subtitles, speed, queue, video controls...).
- * It slides in from the left edge; tapping outside or "Close" slides it back out.
+ * Right-side panel used by every player popup (audio, subtitles, speed, queue, video controls...).
+ * It slides in from the right edge, full height; tapping outside or "Close" slides it back out.
  * [scrollable] = false lets the content manage its own scrolling (e.g. a lazy grid or list).
  */
 @Composable
@@ -101,17 +101,17 @@ fun PlayerSidePanel(
             .fillMaxSize()
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { close() }
     ) {
-        // Landscape: a compact box on the left. Portrait: most of the width.
+        // Landscape: half of the screen. Portrait: most of the width.
         val panelW = if (panelWidth != Dp.Unspecified) panelWidth
-            else maxWidth * (if (maxWidth > maxHeight) 0.42f else 0.8f)
-        val panelShape = RoundedCornerShape(topEnd = 24.dp, bottomEnd = 24.dp)
+            else maxWidth * (if (maxWidth > maxHeight) 0.45f else 0.82f)
+        val panelShape = RoundedCornerShape(topStart = 30.dp, bottomStart = 30.dp)
         Box(modifier = Modifier.fillMaxSize()) {
             AnimatedVisibility(
                 visible = visible,
-                enter = slideInHorizontally(tween(220)) { -it - 200 },
-                exit = slideOutHorizontally(tween(200)) { -it - 200 },
-                // Pinned to the LEFT edge of the screen
-                modifier = Modifier.align(Alignment.CenterStart).fillMaxHeight().padding(vertical = 12.dp)
+                enter = slideInHorizontally(tween(220)) { it + 200 },
+                exit = slideOutHorizontally(tween(200)) { it + 200 },
+                // Pinned to the RIGHT edge of the screen
+                modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight()
             ) {
                 Column(
                     modifier = Modifier
@@ -131,11 +131,11 @@ fun PlayerSidePanel(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { onBack?.invoke() ?: close() }
-                            .padding(horizontal = 14.dp, vertical = 10.dp)
+                            .padding(horizontal = 14.dp, vertical = 14.dp)
                     ) {
-                        Icon(Icons.Default.ArrowBackIosNew, contentDescription = stringResource(R.string.close), tint = headerColor, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(10.dp))
-                        Text(title, color = headerColor, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Icon(Icons.Default.ArrowBackIosNew, contentDescription = stringResource(R.string.close), tint = headerColor, modifier = Modifier.size(20.dp))
+                        Spacer(Modifier.width(12.dp))
+                        Text(title, color = headerColor, fontSize = 22.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     Column(
                         modifier = Modifier
@@ -177,13 +177,13 @@ fun PlayerChoiceRow(
                 .clip(RoundedCornerShape(24.dp))
                 .background(if (selected) glassSelectedColor() else Color.Transparent)
                 .clickable(onClick = onClick)
-                .padding(horizontal = 14.dp, vertical = 10.dp)
+                .padding(horizontal = 14.dp, vertical = 14.dp)
         ) {
             Column(Modifier.weight(1f)) {
                 Text(
                     label,
                     color = if (selected) GreenAccent else TextPrimary,
-                    fontSize = 15.sp,
+                    fontSize = 19.sp,
                     fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
