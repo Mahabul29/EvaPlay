@@ -835,7 +835,7 @@ fun EvaVideoPlayer(
             )
         }
 
-        // Resume prompt: sits at the top so skip buttons and the seek bar stay usable.
+        // Resume prompt: bottom left, just above the seek bar.
         // It disappears by itself, and as soon as you skip or drag the bar.
         androidx.compose.runtime.LaunchedEffect(promptVisible) {
             if (promptVisible) {
@@ -845,11 +845,11 @@ fun EvaVideoPlayer(
         }
         AnimatedVisibility(
             visible = promptVisible,
-            enter = fadeIn(tween(350)) + slideInVertically(tween(350)) { -it / 2 },
-            exit = fadeOut(tween(250)) + slideOutVertically(tween(250)) { -it / 2 },
+            enter = fadeIn(tween(350)) + slideInVertically(tween(350)) { it / 2 },
+            exit = fadeOut(tween(250)) + slideOutVertically(tween(250)) { it / 2 },
             modifier = Modifier
-                .align(Alignment.TopCenter)
-                .padding(top = 64.dp, start = 20.dp, end = 20.dp)
+                .align(Alignment.BottomStart)
+                .padding(start = 24.dp, end = 20.dp, bottom = 104.dp)
                 .widthIn(max = 340.dp)
         ) {
             StartFromBeginningBar(
