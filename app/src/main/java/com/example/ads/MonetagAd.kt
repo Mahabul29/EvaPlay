@@ -45,6 +45,7 @@ object MonetagConfig {
     const val MONETAG_BASE_URL = "https://nap5k.com/"
     const val ZONE_HOME = "12335692"
     const val ZONE_VIDEOS = "12335693"
+    const val ZONE_SHARE = "12335694"
 }
 
 private enum class AdPhase { Checking, Loading, Shown, Failed }

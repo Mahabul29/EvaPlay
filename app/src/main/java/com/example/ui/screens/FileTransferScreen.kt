@@ -388,6 +388,7 @@ private fun ShareHome(onSend: () -> Unit, onReceive: () -> Unit, sessionActive: 
             textAlign = TextAlign.Center
         )
         Spacer(Modifier.height(16.dp))
+        com.example.ads.MonetagAd(zoneId = com.example.ads.MonetagConfig.ZONE_SHARE)
     }
 }
 
