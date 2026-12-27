@@ -56,12 +56,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.window.Dialog
 import com.example.R
-import com.example.ui.components.GlassBlur
 import com.example.ui.components.glass
 import com.example.ui.components.glassSelectedColor
-import androidx.compose.ui.window.DialogProperties
 import com.example.ui.theme.DarkSurface
 import com.example.ui.theme.GreenAccent
 import com.example.ui.theme.TextPrimary
@@ -97,85 +94,58 @@ fun PlayerSidePanel(
     BackHandler(onBack = { onBack?.invoke() ?: close() })
     val headerColor = if (alwaysDark) Color.White else TextPrimary
 
-    Dialog(
-        onDismissRequest = { onBack?.invoke() ?: close() },
-        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
+    // Drawn inside the player's own window. A separate Dialog window does not inherit full screen,
+    // which made the system bars and the video jump every time a panel opened or closed.
+    androidx.compose.foundation.layout.BoxWithConstraints(
+        modifier = Modifier
+            .fillMaxSize()
+            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { close() }
     ) {
-        // Make the dialog window cover the whole screen so the panel is pinned to the real right edge
-        val view = androidx.compose.ui.platform.LocalView.current
-        androidx.compose.runtime.SideEffect {
-            (view.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window?.apply {
-                // A dialog is a separate window and does not inherit the player's full screen mode,
-                // so hide the system bars here too; otherwise they pop in and the screen jumps.
-                androidx.core.view.WindowCompat.getInsetsController(this, view).apply {
-                    systemBarsBehavior = androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-                    hide(androidx.core.view.WindowInsetsCompat.Type.systemBars())
-                }
-                // The panel has its own slide animation; the window animation on top of it flickers.
-                setWindowAnimations(0)
-                setLayout(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT)
-                setBackgroundDrawableResource(android.R.color.transparent)
-                setGravity(android.view.Gravity.END or android.view.Gravity.TOP)
-                addFlags(android.view.WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS)
-                if (android.os.Build.VERSION.SDK_INT >= 28) {
-                    attributes = attributes.apply {
-                        layoutInDisplayCutoutMode = android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
-                    }
-                }
-            }
-        }
-        GlassBlur()
-        androidx.compose.foundation.layout.BoxWithConstraints(
-            modifier = Modifier
-                .fillMaxSize()
-                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { close() }
-        ) {
-            // Landscape: half of the screen. Portrait: most of the width.
-            val panelW = if (panelWidth != Dp.Unspecified) panelWidth
-                else maxWidth * (if (maxWidth > maxHeight) 0.58f else 0.92f) // exactly the right half in landscape
-            val panelShape = RoundedCornerShape(topStart = 30.dp, bottomStart = 30.dp)
-            Box(modifier = Modifier.fillMaxSize()) {
-                AnimatedVisibility(
-                    visible = visible,
-                    enter = slideInHorizontally(tween(220)) { it + 200 },
-                    exit = slideOutHorizontally(tween(200)) { it + 200 },
-                    // Pinned to the RIGHT edge of the screen
-                    modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight()
+        // Landscape: half of the screen. Portrait: most of the width.
+        val panelW = if (panelWidth != Dp.Unspecified) panelWidth
+            else maxWidth * (if (maxWidth > maxHeight) 0.58f else 0.92f) // exactly the right half in landscape
+        val panelShape = RoundedCornerShape(topStart = 30.dp, bottomStart = 30.dp)
+        Box(modifier = Modifier.fillMaxSize()) {
+            AnimatedVisibility(
+                visible = visible,
+                enter = slideInHorizontally(tween(220)) { it + 200 },
+                exit = slideOutHorizontally(tween(200)) { it + 200 },
+                // Pinned to the RIGHT edge of the screen
+                modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight()
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxHeight()
+                        .width(panelW)
+                        .glass(panelShape, alwaysDark)
+                        // swallow taps so touching the panel does not close it
+                        .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
+                        // Keep the content clear of the
+                        // status / navigation bars if they are showing.
+                        .statusBarsPadding()
+                        .navigationBarsPadding()
                 ) {
+                    // Header: back arrow + title
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { onBack?.invoke() ?: close() }
+                            .padding(horizontal = 14.dp, vertical = 14.dp)
+                    ) {
+                        Icon(Icons.Default.ArrowBackIosNew, contentDescription = stringResource(R.string.close), tint = headerColor, modifier = Modifier.size(20.dp))
+                        Spacer(Modifier.width(12.dp))
+                        Text(title, color = headerColor, fontSize = 22.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
                     Column(
                         modifier = Modifier
-                            .fillMaxHeight()
-                            .width(panelW)
-                            .glass(panelShape, alwaysDark)
-                            // swallow taps so touching the panel does not close it
-                            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
-                            // The window is full-screen (NO_LIMITS), so keep the content clear of the
-                            // status / navigation bars; otherwise the last rows are hidden under them.
-                            .statusBarsPadding()
-                            .navigationBarsPadding()
+                            .weight(1f, fill = true)
+                            .fillMaxWidth()
+                            .then(if (scrollable) Modifier.verticalScroll(scrollState) else Modifier)
                     ) {
-                        // Header: back arrow + title
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { onBack?.invoke() ?: close() }
-                                .padding(horizontal = 14.dp, vertical = 14.dp)
-                        ) {
-                            Icon(Icons.Default.ArrowBackIosNew, contentDescription = stringResource(R.string.close), tint = headerColor, modifier = Modifier.size(20.dp))
-                            Spacer(Modifier.width(12.dp))
-                            Text(title, color = headerColor, fontSize = 22.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        }
-                        Column(
-                            modifier = Modifier
-                                .weight(1f, fill = true)
-                                .fillMaxWidth()
-                                .then(if (scrollable) Modifier.verticalScroll(scrollState) else Modifier)
-                        ) {
-                            content()
-                            // Extra room at the end so the last item can always be scrolled fully into view
-                            if (scrollable) Spacer(Modifier.height(32.dp))
-                        }
+                        content()
+                        // Extra room at the end so the last item can always be scrolled fully into view
+                        if (scrollable) Spacer(Modifier.height(32.dp))
                     }
                 }
             }
