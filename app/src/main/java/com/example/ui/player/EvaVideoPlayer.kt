@@ -214,6 +214,17 @@ fun EvaVideoPlayer(
             .setMediaSourceFactory(
                 androidx.media3.exoplayer.source.DefaultMediaSourceFactory(dataSourceFactory, SeekableMkvExtractorsFactory())
             )
+            // Start playing after less buffering than the default (2.5 s), so videos open faster
+            .setLoadControl(
+                androidx.media3.exoplayer.DefaultLoadControl.Builder()
+                    .setBufferDurationsMs(
+                        androidx.media3.exoplayer.DefaultLoadControl.DEFAULT_MIN_BUFFER_MS,
+                        androidx.media3.exoplayer.DefaultLoadControl.DEFAULT_MAX_BUFFER_MS,
+                        700,  // buffer needed to start or after a seek
+                        2000  // buffer needed after running out
+                    )
+                    .build()
+            )
             .build().apply {
             playWhenReady = true
             videoScalingMode = C.VIDEO_SCALING_MODE_SCALE_TO_FIT
@@ -428,17 +439,12 @@ fun EvaVideoPlayer(
             Uri.parse(rawUri)
         }
         val mediaItem = MediaItem.fromUri(mediaUri)
-        exoPlayer.setMediaItem(mediaItem)
+        // Continue where the video was left; the "Start from beginning" button lets the user restart.
+        // The position is given before prepare(), so the file is not loaded at 0:00 first.
+        val resume = currentVideo.lastPositionMs > 3000L
+        exoPlayer.setMediaItem(mediaItem, if (resume) currentVideo.lastPositionMs else 0L)
         exoPlayer.prepare()
-
-        if (currentVideo.lastPositionMs > 3000L) {
-            // Continue where the video was left; the "Start from beginning" button lets the user restart
-            exoPlayer.seekTo(currentVideo.lastPositionMs)
-            showResumePrompt = true
-        } else {
-            exoPlayer.seekTo(0L)
-            showResumePrompt = false
-        }
+        showResumePrompt = resume
         exoPlayer.play()
     }
 
