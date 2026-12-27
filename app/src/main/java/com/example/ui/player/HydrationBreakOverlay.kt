@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.PlayArrow
@@ -56,41 +58,52 @@ fun HydrationBreakOverlay(
             ) { }
     ) {
         if (landscape) {
+            // Ad | message | ad. The ads share the space left over by the message.
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(20.dp),
-                modifier = Modifier.padding(horizontal = 24.dp)
+                horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
             ) {
-                // Ad on the left of the hydration break message
                 com.example.ads.MonetagAd(
                     zoneId = com.example.ads.MonetagConfig.ZONE_HYDRATION,
-                    modifier = Modifier.width(300.dp),
+                    modifier = Modifier.weight(1f, fill = false).widthIn(max = 300.dp),
                     height = 250.dp
                 )
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier.width(230.dp)
+                    modifier = Modifier.width(210.dp)
                 ) {
                     HydrationMessage()
                     Spacer(Modifier.height(16.dp))
                     HydrationButtons(onResume, onClose)
                 }
+                com.example.ads.MonetagAd(
+                    zoneId = com.example.ads.MonetagConfig.ZONE_HYDRATION_2,
+                    modifier = Modifier.weight(1f, fill = false).widthIn(max = 300.dp),
+                    height = 250.dp
+                )
             }
         } else {
+            // Portrait: one ad above the message and one below
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier.padding(horizontal = 24.dp)
             ) {
-                // Portrait has no room on the left, so the ad sits above the message
                 com.example.ads.MonetagAd(
                     zoneId = com.example.ads.MonetagConfig.ZONE_HYDRATION,
                     modifier = Modifier.width(300.dp),
-                    height = 250.dp
+                    height = 220.dp
                 )
                 Spacer(Modifier.height(16.dp))
                 HydrationMessage()
                 Spacer(Modifier.height(16.dp))
                 HydrationButtons(onResume, onClose)
+                Spacer(Modifier.height(16.dp))
+                com.example.ads.MonetagAd(
+                    zoneId = com.example.ads.MonetagConfig.ZONE_HYDRATION_2,
+                    modifier = Modifier.width(300.dp),
+                    height = 220.dp
+                )
             }
         }
 
