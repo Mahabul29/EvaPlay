@@ -95,6 +95,12 @@
             android:exported="false"
             android:foregroundServiceType="dataSync" />
 
+        <!-- Keeps video sound playing with the screen off when Background Playback is on -->
+        <service
+            android:name=".ui.player.PlaybackService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+
         <!-- FileProvider for Sharing Media -->
         <provider
             android:name="androidx.core.content.FileProvider"

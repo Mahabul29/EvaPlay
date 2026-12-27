@@ -54,7 +54,7 @@ class SettingsRepository(private val context: Context) {
             defaultAudioLanguage = preferences[PreferencesKeys.DEFAULT_AUDIO_LANG] ?: "Default",
             audioBoostPercent = preferences[PreferencesKeys.AUDIO_BOOST_PERCENT] ?: 100,
             audioDelayMs = preferences[PreferencesKeys.AUDIO_DELAY_MS] ?: 0,
-            backgroundPlayback = preferences[PreferencesKeys.BACKGROUND_PLAYBACK] ?: true,
+            backgroundPlayback = preferences[PreferencesKeys.BACKGROUND_PLAYBACK] ?: false,
             pauseOnHeadphoneDisconnect = preferences[PreferencesKeys.PAUSE_HEADPHONE_DISCONNECT] ?: true,
             skipDurationSeconds = preferences[PreferencesKeys.SKIP_DURATION_SECONDS] ?: 10,
             orientation = preferences[PreferencesKeys.ORIENTATION] ?: "Auto",

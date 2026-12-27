@@ -12,7 +12,7 @@ data class PlayerSettings(
     val defaultAudioLanguage: String = "Default",
     val audioBoostPercent: Int = 100, // 100% to 200%
     val audioDelayMs: Int = 0, // -500 to +500 ms
-    val backgroundPlayback: Boolean = true,
+    val backgroundPlayback: Boolean = false,
     val pauseOnHeadphoneDisconnect: Boolean = true,
     val skipDurationSeconds: Int = 10, // 5, 10, 15, 20, 30, 60
 

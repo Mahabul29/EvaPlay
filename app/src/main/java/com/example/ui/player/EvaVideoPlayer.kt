@@ -192,7 +192,19 @@ fun EvaVideoPlayer(
 
     // ExoPlayer build helper
     val createPlayer: () -> ExoPlayer = {
-        val renderersFactory = DefaultRenderersFactory(context).apply {
+        val renderersFactory = object : DefaultRenderersFactory(context) {
+            // Adds the volume boost to the audio output
+            override fun buildAudioSink(
+                context: Context,
+                enableFloatOutput: Boolean,
+                enableAudioTrackPlaybackParams: Boolean
+            ): androidx.media3.exoplayer.audio.AudioSink =
+                androidx.media3.exoplayer.audio.DefaultAudioSink.Builder(context)
+                    .setEnableFloatOutput(enableFloatOutput)
+                    .setEnableAudioTrackPlaybackParams(enableAudioTrackPlaybackParams)
+                    .setAudioProcessors(arrayOf(BoostAudioProcessor()))
+                    .build()
+        }.apply {
             setExtensionRendererMode(
                 // ON = phone decoder first, FFmpeg when the phone cannot play the format
                 if (isHardwareDecoder) DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON
@@ -215,6 +227,16 @@ fun EvaVideoPlayer(
                 androidx.media3.exoplayer.source.DefaultMediaSourceFactory(dataSourceFactory, SeekableMkvExtractorsFactory())
             )
             .build().apply {
+            // Pause for calls / other players, and keep the CPU awake with the screen off
+            setAudioAttributes(
+                androidx.media3.common.AudioAttributes.Builder()
+                    .setUsage(C.USAGE_MEDIA)
+                    .setContentType(C.AUDIO_CONTENT_TYPE_MOVIE)
+                    .build(),
+                true
+            )
+            setWakeMode(C.WAKE_MODE_NETWORK)
+            setHandleAudioBecomingNoisy(settings.pauseOnHeadphoneDisconnect)
             playWhenReady = true
             videoScalingMode = C.VIDEO_SCALING_MODE_SCALE_TO_FIT
         }
@@ -223,6 +245,28 @@ fun EvaVideoPlayer(
     var exoPlayer by remember { mutableStateOf(createPlayer()) }
 
     var isPlaying by remember { mutableStateOf(true) }
+
+    // Pause When Disconnected (headphones / Bluetooth)
+    LaunchedEffect(exoPlayer, settings.pauseOnHeadphoneDisconnect) {
+        exoPlayer.setHandleAudioBecomingNoisy(settings.pauseOnHeadphoneDisconnect)
+    }
+
+    // Background Playback off: pause when the screen goes off or the app is left.
+    // On: keep playing, protected by a foreground service.
+    val backgroundAllowed by androidx.compose.runtime.rememberUpdatedState(settings.backgroundPlayback)
+    DisposableEffect(activity) {
+        val lifecycle = (activity as? androidx.activity.ComponentActivity)?.lifecycle
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_STOP && !backgroundAllowed) exoPlayer.pause()
+        }
+        lifecycle?.addObserver(observer)
+        onDispose { lifecycle?.removeObserver(observer) }
+    }
+    DisposableEffect(settings.backgroundPlayback) {
+        if (settings.backgroundPlayback) PlaybackService.start(context.applicationContext)
+        onDispose { PlaybackService.stop(context.applicationContext) }
+    }
+
     // Let MainActivity know when Home / swipe-up should open the PiP window
     androidx.compose.runtime.LaunchedEffect(isPlaying, exoPlayer, settings.pipEnabled) {
         PipState.autoEnter = isPlaying && settings.pipEnabled

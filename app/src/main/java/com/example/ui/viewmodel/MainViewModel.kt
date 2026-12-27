@@ -78,6 +78,13 @@ enum class BrowserFilter {
 class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private val musicPlayer: ExoPlayer = ExoPlayer.Builder(application).build().apply {
+        setAudioAttributes(
+            androidx.media3.common.AudioAttributes.Builder()
+                .setUsage(androidx.media3.common.C.USAGE_MEDIA)
+                .setContentType(androidx.media3.common.C.AUDIO_CONTENT_TYPE_MUSIC)
+                .build(),
+            true
+        )
         addListener(object : Player.Listener {
             override fun onIsPlayingChanged(isPlaying: Boolean) {
                 _isAudioPlaying.value = isPlaying
@@ -123,6 +130,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val backStack = mutableListOf<ScreenRoute>()
 
     // Settings StateFlow
+    // Pause When Disconnected also applies to the music player
+    private val headphoneJob = viewModelScope.launch {
+        settingsRepo.settingsFlow.collect { musicPlayer.setHandleAudioBecomingNoisy(it.pauseOnHeadphoneDisconnect) }
+    }
+
     val settings: StateFlow<PlayerSettings> = settingsRepo.settingsFlow.stateIn(
         viewModelScope,
         SharingStarted.Eagerly,

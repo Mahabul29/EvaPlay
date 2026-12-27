@@ -213,6 +213,10 @@ class MainActivity : ComponentActivity() {
     override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: android.content.res.Configuration) {
         super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
         PipState.isInPip.value = isInPictureInPictureMode
+        // The floating window was closed (not just expanded back): stop the video
+        if (!isInPictureInPictureMode && lifecycle.currentState == androidx.lifecycle.Lifecycle.State.CREATED) {
+            PipState.player?.pause()
+        }
     }
 
     override fun onNewIntent(intent: Intent) {

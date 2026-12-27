@@ -2,7 +2,6 @@ package com.example.ui.player
 
 import android.media.audiofx.BassBoost
 import android.media.audiofx.Equalizer
-import android.media.audiofx.LoudnessEnhancer
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateListOf
@@ -10,7 +9,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 
 /**
- * Real audio effects for the player (system Equalizer + BassBoost + LoudnessEnhancer), attached to the
+ * Real audio effects for the player (system Equalizer + BassBoost; volume boost is [BoostAudioProcessor]), attached to the
  * ExoPlayer audio session. The settings live here so they survive switching videos / re-creating the player.
  */
 object EqualizerEngine {
@@ -34,7 +33,6 @@ object EqualizerEngine {
 
     private var eq: Equalizer? = null
     private var bass: BassBoost? = null
-    private var loud: LoudnessEnhancer? = null
     private var sessionId = 0
 
     val presets = listOf("Normal", "Bass", "Treble", "Vocal", "Rock", "Pop", "Jazz", "Classical")
@@ -103,7 +101,6 @@ object EqualizerEngine {
             available = false
         }
         try { bass = BassBoost(0, audioSessionId) } catch (_: Throwable) { bass = null }
-        try { loud = LoudnessEnhancer(audioSessionId) } catch (_: Throwable) { loud = null }
         apply()
     }
 
@@ -132,20 +129,12 @@ object EqualizerEngine {
                 if (b.strengthSupported) b.setStrength((bassPercent * 10).toInt().coerceIn(0, 1000).toShort())
             }
         } catch (_: Throwable) { }
-        try {
-            loud?.let { l ->
-                // 100% = no gain, 200% = about +6 dB
-                l.setTargetGain(((boostPercent - 100f) * 6f).toInt().coerceIn(0, 600))
-                l.setEnabled(boostPercent > 100f)
-            }
-        } catch (_: Throwable) { }
     }
 
     fun release() {
         try { eq?.release() } catch (_: Throwable) { }
         try { bass?.release() } catch (_: Throwable) { }
-        try { loud?.release() } catch (_: Throwable) { }
-        eq = null; bass = null; loud = null; sessionId = 0
+        eq = null; bass = null; sessionId = 0
     }
 
     fun bandLabel(i: Int): String {
