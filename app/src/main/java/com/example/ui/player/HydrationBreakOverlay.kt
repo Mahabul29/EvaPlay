@@ -61,6 +61,12 @@ fun HydrationBreakOverlay(
                 horizontalArrangement = Arrangement.spacedBy(20.dp),
                 modifier = Modifier.padding(horizontal = 24.dp)
             ) {
+                // Ad on the left of the hydration break message
+                com.example.ads.MonetagAd(
+                    zoneId = com.example.ads.MonetagConfig.ZONE_HYDRATION,
+                    modifier = Modifier.width(300.dp),
+                    height = 250.dp
+                )
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier.width(230.dp)
@@ -75,6 +81,13 @@ fun HydrationBreakOverlay(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier.padding(horizontal = 24.dp)
             ) {
+                // Portrait has no room on the left, so the ad sits above the message
+                com.example.ads.MonetagAd(
+                    zoneId = com.example.ads.MonetagConfig.ZONE_HYDRATION,
+                    modifier = Modifier.width(300.dp),
+                    height = 250.dp
+                )
+                Spacer(Modifier.height(16.dp))
                 HydrationMessage()
                 Spacer(Modifier.height(16.dp))
                 HydrationButtons(onResume, onClose)

@@ -46,6 +46,7 @@ object MonetagConfig {
     const val ZONE_HOME = "12335692"
     const val ZONE_VIDEOS = "12335693"
     const val ZONE_SHARE = "12335694"
+    const val ZONE_HYDRATION = "12335695"
 }
 
 private enum class AdPhase { Checking, Loading, Shown, Failed }
