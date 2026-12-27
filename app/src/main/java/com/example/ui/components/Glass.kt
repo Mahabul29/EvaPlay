@@ -13,7 +13,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogWindowProvider
-import com.example.ui.theme.DarkSurface
+import com.example.ui.theme.ThemeState
 
 /** Blurs whatever is behind the current dialog window (Android 12+; does nothing on older versions). */
 @Composable
@@ -29,12 +29,17 @@ fun GlassBlur(radiusPx: Int = 40) {
     }
 }
 
+/** Highlight behind the selected row; matches the selected tab of the bottom bar. */
+fun glassSelectedColor(alwaysDark: Boolean = false): Color =
+    if (ThemeState.isLight && !alwaysDark) Color(0xFFEBEBEB) else Color(0xFF3A3A3C)
+
 /** Translucent "frosted glass" panel background with a thin edge highlight. */
 @Composable
 fun Modifier.glass(shape: Shape, alwaysDark: Boolean = false): Modifier {
-    val base = if (alwaysDark) Color(0xFF161922) else DarkSurface
+    // Same colours as the floating bottom navigation bar.
+    val base = if (ThemeState.isLight && !alwaysDark) Color.White else Color(0xFF1C1C1E)
     // Without a real blur behind it, the panel must be more opaque to stay readable.
-    val alpha = if (Build.VERSION.SDK_INT >= 31) 0.85f else 0.95f
+    val alpha = if (Build.VERSION.SDK_INT >= 31) 0.90f else 0.96f
     return this
         .clip(shape)
         .background(base.copy(alpha = alpha))
