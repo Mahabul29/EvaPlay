@@ -1206,10 +1206,7 @@ fun EvaVideoPlayer(
 
         settingsPage?.let { page ->
             CastFlixSettingsPanel(
-                modifier = Modifier
-                    .align(Alignment.CenterEnd)
-                    .fillMaxHeight()
-                    .width(if (isWide) 300.dp else 260.dp),
+                panelWidth = if (isWide) 300.dp else 260.dp,
                 page = page,
                 onNavigate = { settingsPage = it },
                 player = exoPlayer,
