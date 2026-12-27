@@ -602,7 +602,10 @@ fun EvaVideoPlayer(
             }
 
             override fun onPlayerError(error: PlaybackException) {
-                playbackError = "Playback error: ${error.message ?: "Failed to play stream"}"
+                android.util.Log.e("EvaPlayer", "Playback error", error)
+                // Include the real cause, so a screenshot of this screen is enough to find the bug
+                val cause = error.cause?.let { c -> "\n" + c.javaClass.simpleName + ": " + (c.message ?: "").take(160) } ?: ""
+                playbackError = "Playback error: ${error.message ?: "Failed to play stream"}\n(${error.errorCodeName})$cause"
                 isBuffering = false
             }
         }

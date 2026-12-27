@@ -24,7 +24,7 @@ class BoostAudioProcessor : BaseAudioProcessor() {
 
     override fun queueInput(inputBuffer: ByteBuffer) {
         val output = replaceOutputBuffer(inputBuffer.remaining())
-        val percent = EqualizerEngine.boostPercent
+        val percent = EqualizerEngine.audioBoostPercent
         if (percent <= 100f) {
             output.put(inputBuffer)
         } else {

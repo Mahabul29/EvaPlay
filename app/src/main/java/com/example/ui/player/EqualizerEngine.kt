@@ -16,7 +16,17 @@ object EqualizerEngine {
     var enabled by mutableStateOf(true)
     var preset by mutableStateOf("Normal")
     var bassPercent by mutableFloatStateOf(0f)        // 0..100
-    var boostPercent by mutableFloatStateOf(100f)     // 100..200
+    private val boostState = mutableFloatStateOf(100f)
+    var boostPercent: Float                           // 100..200
+        get() = boostState.floatValue
+        set(value) {
+            boostState.floatValue = value
+            audioBoostPercent = value
+        }
+    /** Same value as [boostPercent], safe to read from the audio thread (not Compose state). */
+    @Volatile
+    var audioBoostPercent = 100f
+        private set
     /** Band levels in millibel (1 dB = 100 mB). Filled with the device's band count on first attach. */
     val bandLevels = mutableStateListOf<Int>()
 
