@@ -1,5 +1,9 @@
 package com.example.ui.screens
 
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -150,10 +154,6 @@ fun SettingsScreen(
             onClick = { viewModel.navigateTo(ScreenRoute.PrivacySettings) }),
 
         // === ABOUT ===
-        SettingEntry(secAbout, Icons.Default.Info, "EVAPLAY Version", "Native Media3 Android Engine",
-            value = "v1.0.0", onClick = { viewModel.showToast("EVAPLAY v1.0.0 - Up to date") }),
-        SettingEntry(secAbout, Icons.Default.Star, "Rate App", "Support EVAPLAY development",
-            value = "5.0 ★", onClick = { viewModel.showToast("Thank you for your rating!") }),
         SettingEntry(secAbout, Icons.Default.Group, "Join Community", "Updates and help on Telegram",
             onClick = {
                 try {
@@ -162,15 +162,33 @@ fun SettingsScreen(
                     viewModel.showToast("No app can open this link")
                 }
             }),
-        SettingEntry(secAbout, Icons.Default.Share, "Share App", "Tell your friends about EVAPLAY",
+        SettingEntry(secAbout, Icons.Default.Share, "Share App", "Send the EVAPLAY APK to your friends",
             onClick = {
-                val sendIntent = Intent().apply {
-                    action = Intent.ACTION_SEND
-                    putExtra(Intent.EXTRA_TEXT, "Check out EVAPLAY - The ultimate native Android media player!")
-                    type = "text/plain"
+                // Send the installed app itself (the APK file)
+                coroutineScope.launch {
+                    try {
+                        val apk = withContext(Dispatchers.IO) {
+                            val out = java.io.File(context.cacheDir, "share/EVAPLAY.apk")
+                            out.parentFile?.mkdirs()
+                            java.io.File(context.applicationInfo.sourceDir).copyTo(out, overwrite = true)
+                        }
+                        val uri = androidx.core.content.FileProvider.getUriForFile(
+                            context, "${context.packageName}.fileprovider", apk
+                        )
+                        val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                            type = "application/vnd.android.package-archive"
+                            putExtra(Intent.EXTRA_STREAM, uri)
+                            clipData = android.content.ClipData.newRawUri("EVAPLAY", uri)
+                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                        }
+                        context.startActivity(Intent.createChooser(sendIntent, "Share EVAPLAY"))
+                    } catch (e: Exception) {
+                        viewModel.showToast("Could not share the app")
+                    }
                 }
-                context.startActivity(Intent.createChooser(sendIntent, "Share EVAPLAY"))
-            })
+            }),
+        SettingEntry(secAbout, Icons.Default.Info, "About App", "What EVAPLAY can do",
+            onClick = { showDialogType = "ABOUT_APP" })
     )
 
     // Extra words people may search for (synonyms), keyed by the entry title
@@ -189,7 +207,8 @@ fun SettingsScreen(
         "Keep Screen On" to "awake wake sleep",
         "Show Battery & Time" to "clock battery status",
         "Background Playback" to "background audio screen off",
-        "Pause When Disconnected" to "headphone bluetooth earphone disconnect"
+        "Pause When Disconnected" to "headphone bluetooth earphone disconnect",
+        "About App" to "info version details"
     )
     // Every word typed must match the title, subtitle, section or a synonym
     val words = query.trim().lowercase().split(Regex("\\s+")).filter { it.isNotEmpty() }
@@ -313,6 +332,31 @@ fun SettingsScreen(
                 onDismiss = { showDialogType = null }
             )
         }
+            "ABOUT_APP" -> {
+                AlertDialog(
+                    onDismissRequest = { showDialogType = null },
+                    containerColor = DarkSurface,
+                    title = { Text("About EVAPLAY", color = TextPrimary, fontWeight = FontWeight.Bold) },
+                    text = {
+                        Text(
+                            "EVAPLAY is a video and music player for Android.\n\n" +
+                                "\u2022 Plays MP4, MKV and other popular formats\n" +
+                                "\u2022 Subtitles, audio tracks, equalizer and volume boost\n" +
+                                "\u2022 Picture-in-Picture and background playback\n" +
+                                "\u2022 Play and download videos from a link\n" +
+                                "\u2022 Share files over Wi-Fi\n" +
+                                "\u2022 Hide private videos with an app lock\n\n" +
+                                "Made by the EvaNext team.",
+                            color = TextPrimary,
+                            fontSize = 14.sp,
+                            modifier = Modifier.verticalScroll(rememberScrollState())
+                        )
+                    },
+                    confirmButton = {
+                        TextButton(onClick = { showDialogType = null }) { Text("Close", color = GreenAccent) }
+                    }
+                )
+            }
         "AUDIO_BOOST" -> {
             var boostVal by remember { mutableStateOf(settings.audioBoostPercent.toFloat()) }
             AlertDialog(
