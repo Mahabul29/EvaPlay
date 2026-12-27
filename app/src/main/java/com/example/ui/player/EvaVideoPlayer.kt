@@ -838,7 +838,7 @@ fun EvaVideoPlayer(
             exit = fadeOut(tween(250)) + slideOutVertically(tween(250)) { it / 2 },
             modifier = Modifier
                 .align(Alignment.BottomStart)
-                .padding(start = 24.dp, end = 20.dp, bottom = 104.dp)
+                .padding(start = 24.dp, end = 20.dp, bottom = 86.dp)
                 .widthIn(max = 340.dp)
         ) {
             StartFromBeginningBar(
@@ -1146,32 +1146,6 @@ fun EvaVideoPlayer(
                             }
 
                             Spacer(modifier = Modifier.weight(1f))
-
-                            // Mute button, plus a volume bar when there is room for it
-                            BareControl(
-                                when {
-                                    volumeLevel <= 0f -> Icons.Default.VolumeOff
-                                    volumeLevel < 0.5f -> Icons.Default.VolumeDown
-                                    else -> Icons.Default.VolumeUp
-                                },
-                                "Mute / unmute"
-                            ) {
-                                if (volumeLevel > 0f) {
-                                    volumeBeforeMute = volumeLevel
-                                    setVolume(0f)
-                                } else {
-                                    setVolume(volumeBeforeMute.coerceAtLeast(0.1f))
-                                }
-                            }
-                            if (isWide) {
-                                CompactSlider(
-                                    value = volumeLevel,
-                                    onValueChange = { setVolume(it) },
-                                    accent = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.width(90.dp)
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
-                            }
 
                             BareControl(Icons.Default.AspectRatio, "Resize video") {
                                 zoomScale = 1f
