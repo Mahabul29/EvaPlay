@@ -104,6 +104,14 @@ fun PlayerSidePanel(
         val view = androidx.compose.ui.platform.LocalView.current
         androidx.compose.runtime.SideEffect {
             (view.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window?.apply {
+                // A dialog is a separate window and does not inherit the player's full screen mode,
+                // so hide the system bars here too; otherwise they pop in and the screen jumps.
+                androidx.core.view.WindowCompat.getInsetsController(this, view).apply {
+                    systemBarsBehavior = androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                    hide(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+                }
+                // The panel has its own slide animation; the window animation on top of it flickers.
+                setWindowAnimations(0)
                 setLayout(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT)
                 setBackgroundDrawableResource(android.R.color.transparent)
                 setGravity(android.view.Gravity.END or android.view.Gravity.TOP)
