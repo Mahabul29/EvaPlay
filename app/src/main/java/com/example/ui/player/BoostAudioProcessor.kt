@@ -23,6 +23,8 @@ class BoostAudioProcessor : BaseAudioProcessor() {
         else AudioProcessor.AudioFormat.NOT_SET
 
     override fun queueInput(inputBuffer: ByteBuffer) {
+        // With nothing to process the output buffer can be the input itself, and put() would crash
+        if (!inputBuffer.hasRemaining()) return
         val output = replaceOutputBuffer(inputBuffer.remaining())
         val percent = EqualizerEngine.audioBoostPercent
         if (percent <= 100f) {
