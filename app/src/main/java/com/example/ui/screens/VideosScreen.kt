@@ -59,6 +59,9 @@ import com.example.ui.viewmodel.MainTab
 import com.example.ui.viewmodel.MainViewModel
 import com.example.ui.viewmodel.ScreenRoute
 
+/** The ad is placed after this many videos. */
+private const val AD_AFTER_VIDEOS = 8
+
 @Composable
 fun VideosScreen(
     viewModel: MainViewModel,
@@ -185,7 +188,31 @@ fun VideosScreen(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    items(displayedVideos, key = { it.uriString }) { video ->
+                    items(displayedVideos.take(AD_AFTER_VIDEOS), key = { it.uriString }) { video ->
+                                VideoGridCard(
+                            video = video,
+                            isSelectionMode = isSelecting,
+                            isSelected = video.uriString in selectedUris,
+                            onLongClick = { viewModel.toggleSelection(video) },
+                            onClick = {
+                                if (isSelecting) { viewModel.toggleSelection(video); return@VideoGridCard }
+                                viewModel.navigateTo(
+                                    ScreenRoute.Player(
+                                        video = video,
+                                        playlist = displayedVideos,
+                                        startIndex = displayedVideos.indexOf(video)
+                                    )
+                                )
+                            },
+                            onMenuClick = { viewModel.openActionSheet(video) }
+                        )
+                    }
+                    if (displayedVideos.size >= AD_AFTER_VIDEOS) {
+                        item(key = "monetag_videos", span = { GridItemSpan(maxLineSpan) }) {
+                            com.example.ads.MonetagAd(zoneId = com.example.ads.MonetagConfig.ZONE_VIDEOS)
+                        }
+                    }
+                    items(displayedVideos.drop(AD_AFTER_VIDEOS), key = { it.uriString }) { video ->
                                 VideoGridCard(
                             video = video,
                             isSelectionMode = isSelecting,
@@ -216,10 +243,12 @@ fun VideosScreen(
                     )
                 ) {
                     itemsIndexed(displayedVideos, key = { _, v -> v.uriString }) { idx, video ->
+                                val adBelow = idx == AD_AFTER_VIDEOS - 1
                                 val pos = groupPos(
-                                    prevIsRow = idx > 0,
-                                    nextIsRow = idx < displayedVideos.lastIndex
+                                    prevIsRow = idx > 0 && idx != AD_AFTER_VIDEOS,
+                                    nextIsRow = idx < displayedVideos.lastIndex && !adBelow
                                 )
+                        Column {
                         VideoListCard(
                             position = pos,
                             video = video,
@@ -239,6 +268,13 @@ fun VideosScreen(
                             onMenuClick = { viewModel.openActionSheet(video) },
                             modifier = Modifier.padding(bottom = if (pos == GroupPos.Single || pos == GroupPos.Last) 12.dp else 0.dp)
                         )
+                        if (adBelow) {
+                            com.example.ads.MonetagAd(
+                                zoneId = com.example.ads.MonetagConfig.ZONE_VIDEOS,
+                                modifier = Modifier.padding(bottom = 12.dp)
+                            )
+                        }
+                        }
                     }
                 }
             }
