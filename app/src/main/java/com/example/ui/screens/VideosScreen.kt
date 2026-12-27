@@ -45,8 +45,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ui.components.EvaTopBar
-import com.example.ui.components.GroupPos
-import com.example.ui.components.groupPos
 import androidx.compose.foundation.lazy.itemsIndexed
 import com.example.ui.components.VideoGridCard
 import com.example.ui.components.VideoListCard
@@ -244,13 +242,8 @@ fun VideosScreen(
                 ) {
                     itemsIndexed(displayedVideos, key = { _, v -> v.uriString }) { idx, video ->
                                 val adBelow = idx == AD_AFTER_VIDEOS - 1
-                                val pos = groupPos(
-                                    prevIsRow = idx > 0 && idx != AD_AFTER_VIDEOS,
-                                    nextIsRow = idx < displayedVideos.lastIndex && !adBelow
-                                )
                         Column {
                         VideoListCard(
-                            position = pos,
                             video = video,
                             isSelectionMode = isSelecting,
                             isSelected = video.uriString in selectedUris,
@@ -266,12 +259,12 @@ fun VideosScreen(
                                 )
                             },
                             onMenuClick = { viewModel.openActionSheet(video) },
-                            modifier = Modifier.padding(bottom = if (pos == GroupPos.Single || pos == GroupPos.Last) 12.dp else 0.dp)
+                            modifier = Modifier.padding(bottom = 10.dp) // each video in its own box
                         )
                         if (adBelow) {
                             com.example.ads.MonetagAd(
                                 zoneId = com.example.ads.MonetagConfig.ZONE_VIDEOS,
-                                modifier = Modifier.padding(bottom = 12.dp)
+                                modifier = Modifier.padding(bottom = 10.dp)
                             )
                         }
                         }
