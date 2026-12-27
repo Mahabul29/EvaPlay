@@ -3,7 +3,7 @@ package com.example.data.model
 data class PlayerSettings(
     // Appearance
     val theme: String = "Dark", // "Dark", "Light", "AMOLED"
-    val accentColor: String = "Blue", // "White", "Green", "Purple", "Blue", "Red", "Orange", "Pink"
+    val accentColor: String = "Red", // "White", "Green", "Purple", "Blue", "Red", "Orange", "Pink"
     val displayLanguage: String = "English", // "English", "Bangla", "Hindi"
 
     val startTab: String = "Folders", // Home page: "Folders" or "Videos"

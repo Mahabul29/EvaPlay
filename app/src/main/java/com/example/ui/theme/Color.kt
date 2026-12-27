@@ -11,8 +11,8 @@ import androidx.compose.ui.graphics.Color
  * automatically, so the old hard-coded blue is replaced everywhere without touching call sites.
  */
 object AccentState {
-    var color: Color by mutableStateOf(Color(0xFF2F80FF))
-    var colorDark: Color by mutableStateOf(Color(0xFF1B5FD1))
+    var color: Color by mutableStateOf(Color(0xFFFF5252))
+    var colorDark: Color by mutableStateOf(Color(0xFFC62828))
 }
 
 // Default EVAPLAY Theme Colors
@@ -73,7 +73,7 @@ fun getAccentColor(name: String): Color {
         "red" -> AccentRed
         "orange" -> AccentOrange
         "pink" -> AccentPink
-        else -> AccentBlue
+        else -> AccentRed
     }
 }
 

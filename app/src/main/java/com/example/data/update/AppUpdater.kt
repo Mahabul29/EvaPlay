@@ -73,7 +73,8 @@ object AppUpdater {
                 versionName = json.optString("name").ifBlank { tag },
                 versionCode = latest,
                 apkUrl = apkUrl,
-                notes = json.optString("body").trim()
+                // A release without notes has "body": null, which optString would show as "null"
+                notes = if (json.isNull("body")) "" else json.optString("body").trim()
             )
         } catch (e: Exception) {
             null

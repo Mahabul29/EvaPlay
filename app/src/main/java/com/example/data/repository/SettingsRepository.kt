@@ -48,7 +48,7 @@ class SettingsRepository(private val context: Context) {
     val settingsFlow: Flow<PlayerSettings> = context.dataStore.data.map { preferences ->
         PlayerSettings(
             theme = preferences[PreferencesKeys.THEME] ?: "Dark",
-            accentColor = preferences[PreferencesKeys.ACCENT_COLOR] ?: "Blue",
+            accentColor = preferences[PreferencesKeys.ACCENT_COLOR] ?: "Red",
             displayLanguage = preferences[PreferencesKeys.DISPLAY_LANGUAGE] ?: "English",
             startTab = preferences[PreferencesKeys.START_TAB] ?: "Folders",
             defaultAudioLanguage = preferences[PreferencesKeys.DEFAULT_AUDIO_LANG] ?: "Default",

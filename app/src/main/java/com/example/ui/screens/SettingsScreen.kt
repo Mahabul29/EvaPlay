@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.ui.graphics.SolidColor
@@ -153,6 +154,14 @@ fun SettingsScreen(
             value = "v1.0.0", onClick = { viewModel.showToast("EVAPLAY v1.0.0 - Up to date") }),
         SettingEntry(secAbout, Icons.Default.Star, "Rate App", "Support EVAPLAY development",
             value = "5.0 ★", onClick = { viewModel.showToast("Thank you for your rating!") }),
+        SettingEntry(secAbout, Icons.Default.Group, "Join Community", "Updates and help on Telegram",
+            onClick = {
+                try {
+                    context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://t.me/EvaNext_Apps")))
+                } catch (e: Exception) {
+                    viewModel.showToast("No app can open this link")
+                }
+            }),
         SettingEntry(secAbout, Icons.Default.Share, "Share App", "Tell your friends about EVAPLAY",
             onClick = {
                 val sendIntent = Intent().apply {
