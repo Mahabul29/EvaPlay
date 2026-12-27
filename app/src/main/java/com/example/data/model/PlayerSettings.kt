@@ -20,7 +20,7 @@ data class PlayerSettings(
     val orientation: String = "Auto", // "Auto", "Landscape", "Portrait"
     val keepScreenOn: Boolean = true,
     val pipEnabled: Boolean = true,
-    val showBatteryAndTime: Boolean = true,
+    val showBatteryAndTime: Boolean = false,
     val showLogoWatermark: Boolean = true,
 
     // Subtitles

@@ -1018,6 +1018,11 @@ fun EvaVideoPlayer(
                                 .basicMarquee(iterations = Int.MAX_VALUE)
                         )
 
+                        // Settings > Show Battery & Time
+                        if (settings.showBatteryAndTime) {
+                            BatteryAndTime()
+                        }
+
                         // Download button: URL player only (network streams)
                         if (currentVideo.isStream && currentVideo.path.startsWith("http", ignoreCase = true) &&
                             !currentVideo.path.contains(".m3u8", ignoreCase = true)
@@ -1065,22 +1070,25 @@ fun EvaVideoPlayer(
                         modifier = Modifier.fillMaxWidth(),
                         contentAlignment = Alignment.Center
                     ) {
-                        Box(
-                            contentAlignment = Alignment.Center,
-                            modifier = Modifier
-                                .align(Alignment.CenterStart)
-                                .padding(start = if (isWide) 14.dp else 0.dp)
-                                .size(52.dp)
-                                .clip(CircleShape)
-                                .background(Color(0xFF1E1E22))
-                                .clickable {
-                                    isLocked = true
-                                    showControls = false
-                                    showUnlockButton = true
-                                    lastInteractionTime = System.currentTimeMillis()
-                                }
-                        ) {
-                            Icon(Icons.Default.Lock, contentDescription = "Lock controls", tint = Color.White, modifier = Modifier.size(26.dp))
+                        // No lock button in portrait
+                        if (isWide) {
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = Modifier
+                                    .align(Alignment.CenterStart)
+                                    .padding(start = 14.dp)
+                                    .size(52.dp)
+                                    .clip(CircleShape)
+                                    .background(Color(0xFF1E1E22))
+                                    .clickable {
+                                        isLocked = true
+                                        showControls = false
+                                        showUnlockButton = true
+                                        lastInteractionTime = System.currentTimeMillis()
+                                    }
+                            ) {
+                                Icon(Icons.Default.Lock, contentDescription = "Lock controls", tint = Color.White, modifier = Modifier.size(26.dp))
+                            }
                         }
 
                         Row(
@@ -1653,4 +1661,30 @@ private fun PlayerView.applySubtitleStyle(settings: com.example.data.model.Playe
             if (settings.subBold) android.graphics.Typeface.DEFAULT_BOLD else android.graphics.Typeface.DEFAULT
         )
     )
+}
+
+/** Clock and battery level shown at the top of the player. */
+@Composable
+private fun BatteryAndTime() {
+    val context = LocalContext.current
+    var time by remember { mutableStateOf("") }
+    var battery by remember { mutableIntStateOf(-1) }
+    LaunchedEffect(Unit) {
+        val format = android.text.format.DateFormat.getTimeFormat(context)
+        val manager = context.getSystemService(Context.BATTERY_SERVICE) as android.os.BatteryManager
+        while (true) {
+            time = format.format(java.util.Date())
+            battery = manager.getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY)
+            delay(5_000)
+        }
+    }
+    Column(
+        horizontalAlignment = Alignment.End,
+        modifier = Modifier.padding(start = 10.dp, end = 4.dp)
+    ) {
+        Text(time, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+        if (battery in 0..100) {
+            Text("\uD83D\uDD0B $battery%", color = Color.White, fontSize = 11.sp, maxLines = 1)
+        }
+    }
 }

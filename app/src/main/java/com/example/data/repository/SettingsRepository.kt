@@ -60,7 +60,7 @@ class SettingsRepository(private val context: Context) {
             orientation = preferences[PreferencesKeys.ORIENTATION] ?: "Auto",
             keepScreenOn = preferences[PreferencesKeys.KEEP_SCREEN_ON] ?: true,
             pipEnabled = preferences[PreferencesKeys.PIP_ENABLED] ?: true,
-            showBatteryAndTime = preferences[PreferencesKeys.SHOW_BATTERY_AND_TIME] ?: true,
+            showBatteryAndTime = preferences[PreferencesKeys.SHOW_BATTERY_AND_TIME] ?: false,
             showLogoWatermark = preferences[PreferencesKeys.SHOW_LOGO_WATERMARK] ?: true,
             defaultSubtitleLanguage = preferences[PreferencesKeys.DEFAULT_SUB_LANG] ?: "Auto",
             subTextSizeSp = preferences[PreferencesKeys.SUB_TEXT_SIZE_SP] ?: 18,
