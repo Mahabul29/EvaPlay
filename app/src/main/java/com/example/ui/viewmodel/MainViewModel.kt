@@ -575,13 +575,44 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun requestFolderMove(folder: FolderItem) { _folderSheet.value = null; _folderMoveTarget.value = folder }
+    fun requestFolderMove(folder: FolderItem) {
+        _folderSheet.value = null
+        if (askAllFilesAccess()) return
+        _folderMoveTarget.value = folder
+    }
     fun dismissFolderMove() { _folderMoveTarget.value = null }
 
     fun confirmFolderMove(folder: FolderItem, destination: FolderItem) {
         _folderMoveTarget.value = null
         viewModelScope.launch {
             finishMove(runMove(videosInFolder(folder), destination.path), destination.name)
+        }
+    }
+
+    /**
+     * Without "All files access" Android only lets the app copy a video and then asks to delete the
+     * original. Opens that setting once; returns true when it did, so the move waits for the user.
+     * Only the GitHub build has the permission.
+     */
+    private fun askAllFilesAccess(): Boolean {
+        if (!com.example.BuildConfig.SELF_UPDATE) return false
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.R) return false
+        if (android.os.Environment.isExternalStorageManager()) return false
+        val app = getApplication<android.app.Application>()
+        val prefs = app.getSharedPreferences("eva_move", android.content.Context.MODE_PRIVATE)
+        if (prefs.getBoolean("asked_all_files", false)) return false
+        return try {
+            app.startActivity(
+                android.content.Intent(
+                    android.provider.Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                    android.net.Uri.parse("package:${app.packageName}")
+                ).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
+            prefs.edit().putBoolean("asked_all_files", true).apply()
+            showToast("Allow \"All files access\", then tap Move again")
+            true
+        } catch (e: Exception) {
+            false
         }
     }
 
@@ -639,6 +670,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun requestMoveVideos(videos: List<VideoItem>) {
         if (videos.isEmpty()) return
         closeActionSheet()
+        if (askAllFilesAccess()) return
         _moveVideos.value = videos
     }
 
