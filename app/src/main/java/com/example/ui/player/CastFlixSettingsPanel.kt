@@ -1,5 +1,6 @@
 package com.example.ui.player
 
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -70,7 +71,7 @@ private fun Player.chooseTrack(type: Int, group: Tracks.Group?, index: Int) {
 /** CastFlix-style settings panel on the right side of the player. */
 @Composable
 internal fun CastFlixSettingsPanel(
-    modifier: Modifier,
+    panelWidth: androidx.compose.ui.unit.Dp,
     page: String,
     onNavigate: (String?) -> Unit,
     player: Player,
@@ -107,42 +108,20 @@ internal fun CastFlixSettingsPanel(
         onNavigate(PAGE_MAIN)
     }
 
-    Column(
-        modifier = modifier
-            .background(Color(0xF21A1A1E))
-            // Taps on the panel must not reach the video gestures underneath
-            .pointerInput(Unit) { detectTapGestures { } }
-            .displayCutoutPadding()
+    PlayerSidePanel(
+        title = when (page) {
+            PAGE_QUALITY -> "Quality"
+            PAGE_AUDIO -> "Audio"
+            PAGE_CAPTIONS -> "Captions"
+            PAGE_SPEED -> "Speed"
+            else -> "Settings"
+        },
+        onDismiss = { onNavigate(null) },
+        panelWidth = panelWidth,
+        scrollable = false,
+        alwaysDark = true,
+        onBack = if (page != PAGE_MAIN) ({ onNavigate(PAGE_MAIN) }) else null
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = if (page == PAGE_MAIN) 14.dp else 4.dp, end = 4.dp, top = 4.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            if (page != PAGE_MAIN) {
-                IconButton(onClick = { onNavigate(PAGE_MAIN) }) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Color.White)
-                }
-            }
-            Text(
-                text = when (page) {
-                    PAGE_QUALITY -> "Quality"
-                    PAGE_AUDIO -> "Audio"
-                    PAGE_CAPTIONS -> "Captions"
-                    PAGE_SPEED -> "Speed"
-                    else -> "Settings"
-                },
-                color = Color.White,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.weight(1f)
-            )
-            IconButton(onClick = { onNavigate(null) }) {
-                Icon(Icons.Default.Close, contentDescription = "Close", tint = Color.White)
-            }
-        }
-
         LazyColumn(modifier = Modifier.fillMaxSize()) {
             when (page) {
                 PAGE_QUALITY -> {
