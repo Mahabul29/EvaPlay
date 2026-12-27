@@ -410,17 +410,27 @@ class MediaRepository(private val context: Context) {
         }
     }
 
-    /** Moves the given videos into [destDir]. Returns (moved, failed). */
-    suspend fun moveVideos(videos: List<VideoItem>, destDir: String): Pair<Int, Int> = withContext(Dispatchers.IO) {
+    /**
+     * [leftovers] are videos that were copied to the new place but whose original this app may not
+     * delete by itself. The caller must either remove the original (system prompt) or the copy.
+     */
+    class MoveResult(val moved: Int, val failed: Int, val leftovers: List<Pair<VideoItem, File>>)
+
+    /** Moves the given videos into [destDir]. */
+    suspend fun moveVideos(videos: List<VideoItem>, destDir: String): MoveResult = withContext(Dispatchers.IO) {
+        val leftovers = mutableListOf<Pair<VideoItem, File>>()
         var moved = 0
         var failed = 0
         val touched = mutableListOf<String>()
         val dir = File(destDir)
         if (!dir.exists()) dir.mkdirs()
         for (v in videos) {
+            var copy: File? = null
             try {
                 val src = File(v.path)
                 if (!src.exists()) { failed++; continue }
+                // Already in that folder: copying would only make a duplicate
+                if (src.parentFile?.canonicalPath == dir.canonicalPath) { failed++; continue }
                 var dest = File(dir, src.name)
                 var n = 1
                 while (dest.exists()) {
@@ -430,8 +440,18 @@ class MediaRepository(private val context: Context) {
                 var ok = src.renameTo(dest)
                 if (!ok) {
                     // Different volume: copy, then delete the original
+                    copy = dest
                     src.copyTo(dest, overwrite = false)
-                    ok = dest.exists() && dest.length() == src.length() && src.delete()
+                    if (dest.length() == src.length()) {
+                        ok = src.delete()
+                        if (!ok) {
+                            leftovers.add(v to dest)
+                            touched.add(dest.absolutePath)
+                            continue
+                        }
+                    } else {
+                        dest.delete()
+                    }
                 }
                 if (ok) {
                     moved++
@@ -439,20 +459,27 @@ class MediaRepository(private val context: Context) {
                     touched.add(dest.absolutePath)
                 } else failed++
             } catch (e: Exception) {
+                copy?.delete() // never leave a half-copied file behind
                 failed++
             }
         }
         scanPaths(touched)
-        Pair(moved, failed)
+        MoveResult(moved, failed, leftovers)
+    }
+
+    /** Removes a copy made by [moveVideos] when the original has to stay. */
+    suspend fun discardCopy(copy: File) {
+        copy.delete()
+        scanPaths(listOf(copy.absolutePath))
     }
 
     /**
      * Copies the videos into a folder the user picked (e.g. on the SD card). Returns the videos that
      * were copied completely (the caller then removes the originals) and how many failed.
      */
-    suspend fun copyVideosToTree(videos: List<VideoItem>, tree: android.net.Uri): Pair<List<VideoItem>, Int> =
+    suspend fun copyVideosToTree(videos: List<VideoItem>, tree: android.net.Uri): Pair<List<Pair<VideoItem, android.net.Uri>>, Int> =
         withContext(Dispatchers.IO) {
-            val copied = mutableListOf<VideoItem>()
+            val copied = mutableListOf<Pair<VideoItem, android.net.Uri>>()
             var failed = 0
             for (v in videos) {
                 var doc: android.net.Uri? = null
@@ -486,7 +513,7 @@ class MediaRepository(private val context: Context) {
                         com.example.data.SdCardStorage.deleteDocument(context, doc)
                         failed++
                     } else {
-                        copied.add(v)
+                        copied.add(v to doc)
                     }
                 } catch (e: Exception) {
                     doc?.let { com.example.data.SdCardStorage.deleteDocument(context, it) }
@@ -494,7 +521,7 @@ class MediaRepository(private val context: Context) {
                 }
             }
             com.example.data.SdCardStorage.treePath(tree)?.let { dir ->
-                scanPaths(copied.map { "$dir/${File(it.path).name}" })
+                scanPaths(copied.map { "$dir/${File(it.first.path).name}" })
             }
             Pair(copied, failed)
         }

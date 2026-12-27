@@ -1,5 +1,6 @@
 package com.example.ui.viewmodel
 
+import com.example.data.repository.MediaRepository
 import android.app.Application
 import android.content.IntentSender
 import androidx.lifecycle.AndroidViewModel
@@ -226,6 +227,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val deleteRequestSender: StateFlow<IntentSender?> = _deleteRequestSender.asStateFlow()
     private var pendingSystemDelete: List<VideoItem> = emptyList()
     private var pendingDeletedCount = 0
+    /** Set while the system prompt belongs to a move: how to remove each copy if the original stays. */
+    private var pendingMoveUndo: Map<String, suspend () -> Unit> = emptyMap()
 
     private val _showRenameDialog = MutableStateFlow<VideoItem?>(null)
     val showRenameDialog: StateFlow<VideoItem?> = _showRenameDialog.asStateFlow()
@@ -578,16 +581,39 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun confirmFolderMove(folder: FolderItem, destination: FolderItem) {
         _folderMoveTarget.value = null
         viewModelScope.launch {
-            val (moved, failed) = mediaRepo.moveVideos(videosInFolder(folder), destination.path)
-            refreshMedia()
-            showToast(
-                when {
-                    moved > 0 && failed == 0 -> "Moved $moved video(s) to ${destination.name}"
-                    moved > 0 -> "Moved $moved, $failed could not be moved"
-                    else -> "Could not move videos (storage access denied)"
-                }
-            )
+            finishMove(mediaRepo.moveVideos(videosInFolder(folder), destination.path), destination.name)
         }
+    }
+
+    /**
+     * Ends a move. If some originals need permission to be removed, the system asks once. When that
+     * is not possible or is refused, the copies are removed so no video ever shows up twice.
+     */
+    private suspend fun finishMove(result: MediaRepository.MoveResult, destName: String) {
+        val originals = result.leftovers.map { it.first }
+        if (originals.isNotEmpty()) {
+            val sender = mediaRepo.createDeleteRequest(originals)
+            if (sender != null) {
+                pendingSystemDelete = originals
+                pendingDeletedCount = result.moved
+                pendingMoveUndo = result.leftovers.associate { (video, copy) ->
+                    video.uriString to suspend { mediaRepo.discardCopy(copy) }
+                }
+                _deleteRequestSender.value = sender
+                return
+            }
+            result.leftovers.forEach { mediaRepo.discardCopy(it.second) }
+        }
+        val failed = result.failed + originals.size
+        clearSelection()
+        refreshMedia()
+        showToast(
+            when {
+                result.moved > 0 && failed == 0 -> "Moved ${result.moved} video(s) to $destName"
+                result.moved > 0 -> "Moved ${result.moved}, $failed could not be moved"
+                else -> "Could not move videos (storage access denied)"
+            }
+        )
     }
 
     // ---------------- Move videos (phone folders or SD card) ----------------
@@ -611,16 +637,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun confirmMoveVideos(videos: List<VideoItem>, destination: FolderItem) {
         _moveVideos.value = null
         viewModelScope.launch {
-            val (moved, failed) = mediaRepo.moveVideos(videos, destination.path)
-            clearSelection()
-            refreshMedia()
-            showToast(
-                when {
-                    moved > 0 && failed == 0 -> "Moved $moved video(s) to ${destination.name}"
-                    moved > 0 -> "Moved $moved, $failed could not be moved"
-                    else -> "Could not move videos (storage access denied)"
-                }
-            )
+            finishMove(mediaRepo.moveVideos(videos, destination.path), destination.name)
         }
     }
 
@@ -641,7 +658,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             val (copied, failed) = mediaRepo.copyVideosToTree(videos, tree)
             val deleted = mutableListOf<VideoItem>()
             val needSystem = mutableListOf<VideoItem>()
-            for (v in copied) {
+            for ((v, _) in copied) {
                 if (mediaRepo.deleteVideo(v)) deleted.add(v) else needSystem.add(v)
             }
             removeDeletedVideos(deleted)
@@ -652,17 +669,24 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 if (sender != null) {
                     pendingSystemDelete = needSystem
                     pendingDeletedCount = deleted.size
+                    pendingMoveUndo = copied.filter { it.first in needSystem }.associate { (video, doc) ->
+                        video.uriString to suspend { com.example.data.SdCardStorage.deleteDocument(getApplication(), doc) }
+                    }
                     _deleteRequestSender.value = sender
                     refreshMedia()
                     return@launch
                 }
+            }
+            // No way to remove these originals: drop their SD copies instead of keeping two files
+            copied.filter { it.first in needSystem }.forEach {
+                com.example.data.SdCardStorage.deleteDocument(getApplication(), it.second)
             }
             refreshMedia()
             showToast(
                 when {
                     copied.isEmpty() -> "Could not copy to the SD card"
                     failed > 0 -> "Moved ${deleted.size} to SD card, $failed failed"
-                    needSystem.isNotEmpty() -> "Copied to SD card, but originals could not be removed"
+                    needSystem.isNotEmpty() -> "Could not move: originals cannot be removed"
                     else -> "Moved ${deleted.size} video(s) to SD card"
                 }
             )
@@ -830,8 +854,20 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _deleteRequestSender.value = null
         val pending = pendingSystemDelete
         pendingSystemDelete = emptyList()
+        val moveUndo = pendingMoveUndo
+        pendingMoveUndo = emptyMap()
         viewModelScope.launch {
-            if (approved) {
+            if (moveUndo.isNotEmpty()) {
+                val gone = if (approved) {
+                    pending.filter { mediaRepo.deleteVideo(it) || !java.io.File(it.path).exists() }
+                } else emptyList()
+                removeDeletedVideos(gone)
+                // Originals that stayed: remove their copies
+                pending.filter { it !in gone }.forEach { moveUndo[it.uriString]?.invoke() }
+                val total = pendingDeletedCount + gone.size
+                val kept = pending.size - gone.size
+                showToast(if (kept == 0) "Moved $total video(s)" else "Moved $total, $kept not moved")
+            } else if (approved) {
                 // Android 10 only grants permission; the delete itself must be retried.
                 // On Android 11+ the system already deleted the files, so this is a no-op re-check.
                 val confirmed = pending.filter { mediaRepo.deleteVideo(it) || !java.io.File(it.path).exists() }
