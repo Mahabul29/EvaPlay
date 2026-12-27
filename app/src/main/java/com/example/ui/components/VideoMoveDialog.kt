@@ -61,7 +61,8 @@ fun VideoMoveDialog(
     phoneRoot: String,
     onSelectFolder: (FolderItem) -> Unit,
     onSdCard: (forcePick: Boolean) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    onAllowAccess: (() -> Unit)? = null
 ) {
     val title = if (videos.size == 1) "Move video to…" else "Move ${videos.size} videos to…"
     var sdTab by remember { mutableStateOf(false) }
@@ -86,6 +87,16 @@ fun VideoMoveDialog(
                     StorageTab("SD card", Icons.Default.SdCard, sdTab, hasSdCard, Modifier.weight(1f)) { sdTab = true }
                 }
                 Spacer(Modifier.height(8.dp))
+
+                if (onAllowAccess != null) {
+                    MoveRow(
+                        icon = { Icon(Icons.Default.Folder, null, tint = GreenAccent) },
+                        title = "Browse all folders in the app",
+                        subtitle = "Needs \"All files access\"",
+                        titleColor = GreenAccent,
+                        onClick = onAllowAccess
+                    )
+                }
 
                 if (sdTab) {
                     MoveRow(

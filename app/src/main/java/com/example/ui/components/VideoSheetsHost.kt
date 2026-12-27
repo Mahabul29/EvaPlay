@@ -88,7 +88,14 @@ fun VideoSheetsHost(viewModel: MainViewModel) {
         )
     }
     folderMove?.let { folder ->
-        FolderMoveDialog(
+        if (canBrowseAllFolders()) {
+            FolderPickerDialog(
+                title = "Move \"${folder.name}\" to…",
+                sourcePaths = setOf(folder.path),
+                onMoveHere = { viewModel.confirmFolderMove(folder, it) },
+                onDismiss = { viewModel.dismissFolderMove() }
+            )
+        } else FolderMoveDialog(
             folder = folder,
             destinations = allFolders.filter { it.path != folder.path && it.path.startsWith("/") },
             onSelect = { viewModel.confirmFolderMove(folder, it) },
@@ -132,8 +139,31 @@ fun VideoSheetsHost(viewModel: MainViewModel) {
     }
     moveVideos?.let { vids ->
         val sourceFolders = vids.map { it.folderPath }.toSet()
-        VideoMoveDialog(
+        if (canBrowseAllFolders()) {
+            FolderPickerDialog(
+                title = if (vids.size == 1) "Move video to…" else "Move ${vids.size} videos to…",
+                sourcePaths = sourceFolders,
+                onMoveHere = { viewModel.confirmMoveVideos(vids, it) },
+                onDismiss = { viewModel.dismissMoveVideos() }
+            )
+        } else VideoMoveDialog(
             videos = vids,
+            onAllowAccess = if (com.example.BuildConfig.SELF_UPDATE && android.os.Build.VERSION.SDK_INT >= 30) {
+                {
+                    viewModel.dismissMoveVideos()
+                    try {
+                        context.startActivity(
+                            android.content.Intent(
+                                android.provider.Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                                android.net.Uri.parse("package:${context.packageName}")
+                            )
+                        )
+                        viewModel.showToast("Allow \"All files access\", then tap Move again")
+                    } catch (e: Exception) {
+                        viewModel.showToast("Could not open settings")
+                    }
+                }
+            } else null,
             destinations = allFolders.filter {
                 it.path.startsWith("/storage/emulated/") && !(sourceFolders.size == 1 && it.path in sourceFolders)
             },
