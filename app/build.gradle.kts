@@ -160,6 +160,8 @@ dependencies {
     implementation(libs.androidx.media3.common)
     implementation(libs.androidx.media3.session)
     implementation(libs.androidx.media3.exoplayer.hls)
+    // Software audio decoders (AC3, EAC3, DTS, TrueHD...) for phones that lack them. GPL-3.0.
+    implementation(libs.jellyfin.media3.ffmpeg)
 
     // Other utilities
     implementation(libs.zxing.core)
