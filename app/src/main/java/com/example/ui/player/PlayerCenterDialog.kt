@@ -60,6 +60,7 @@ import androidx.compose.ui.window.Dialog
 import com.example.R
 import com.example.ui.components.GlassBlur
 import com.example.ui.components.glass
+import com.example.ui.components.glassSelectedColor
 import androidx.compose.ui.window.DialogProperties
 import com.example.ui.theme.DarkSurface
 import com.example.ui.theme.GreenAccent
@@ -132,7 +133,7 @@ fun PlayerSidePanel(
             // Landscape: half of the screen. Portrait: most of the width.
             val panelW = if (panelWidth != Dp.Unspecified) panelWidth
                 else maxWidth * (if (maxWidth > maxHeight) 0.58f else 0.92f) // exactly the right half in landscape
-            val panelShape = RoundedCornerShape(topStart = 22.dp, bottomStart = 22.dp)
+            val panelShape = RoundedCornerShape(topStart = 30.dp, bottomStart = 30.dp)
             Box(modifier = Modifier.fillMaxSize()) {
                 AnimatedVisibility(
                     visible = visible,
@@ -202,8 +203,11 @@ fun PlayerChoiceRow(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .fillMaxWidth()
+                .padding(horizontal = 8.dp, vertical = 2.dp)
+                .clip(RoundedCornerShape(24.dp))
+                .background(if (selected) glassSelectedColor() else Color.Transparent)
                 .clickable(onClick = onClick)
-                .padding(horizontal = 18.dp, vertical = 18.dp)
+                .padding(horizontal = 14.dp, vertical = 14.dp)
         ) {
             Column(Modifier.weight(1f)) {
                 Text(
@@ -218,6 +222,5 @@ fun PlayerChoiceRow(
             }
             if (selected) Icon(Icons.Default.Check, null, tint = GreenAccent, modifier = Modifier.size(20.dp))
         }
-        androidx.compose.material3.HorizontalDivider(color = Color.White.copy(alpha = 0.10f), thickness = 1.dp)
     }
 }
