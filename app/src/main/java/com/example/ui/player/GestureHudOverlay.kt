@@ -4,7 +4,6 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -264,12 +263,8 @@ private fun SideLevelBar(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
             .clip(RoundedCornerShape(20.dp))
-            .background(
-                androidx.compose.ui.graphics.Brush.verticalGradient(
-                    listOf(Color.White.copy(alpha = 0.22f), Color.White.copy(alpha = 0.08f))
-                )
-            )
-            .border(1.dp, Color.White.copy(alpha = 0.25f), RoundedCornerShape(20.dp))
+            // Plain solid background (no glass effect)
+            .background(Color(0xFF1C1C1E))
             .padding(horizontal = 12.dp, vertical = 12.dp)
     ) {
         Icon(imageVector = icon, contentDescription = null, tint = indicatorColor, modifier = Modifier.size(22.dp))

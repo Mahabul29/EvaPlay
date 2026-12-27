@@ -58,14 +58,19 @@ fun HydrationBreakOverlay(
             ) { }
     ) {
         if (landscape) {
-            // Ad | message | ad. The ads share the space left over by the message.
+            // Both ads on the left, message on the right
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
+                horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
             ) {
                 com.example.ads.MonetagAd(
                     zoneId = com.example.ads.MonetagConfig.ZONE_HYDRATION,
+                    modifier = Modifier.weight(1f, fill = false).widthIn(max = 300.dp),
+                    height = 250.dp
+                )
+                com.example.ads.MonetagAd(
+                    zoneId = com.example.ads.MonetagConfig.ZONE_HYDRATION_2,
                     modifier = Modifier.weight(1f, fill = false).widthIn(max = 300.dp),
                     height = 250.dp
                 )
@@ -77,11 +82,6 @@ fun HydrationBreakOverlay(
                     Spacer(Modifier.height(16.dp))
                     HydrationButtons(onResume, onClose)
                 }
-                com.example.ads.MonetagAd(
-                    zoneId = com.example.ads.MonetagConfig.ZONE_HYDRATION_2,
-                    modifier = Modifier.weight(1f, fill = false).widthIn(max = 300.dp),
-                    height = 250.dp
-                )
             }
         } else {
             // Portrait: one ad above the message and one below
