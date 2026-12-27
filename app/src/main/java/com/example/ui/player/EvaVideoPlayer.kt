@@ -1218,6 +1218,17 @@ fun EvaVideoPlayer(
                 onVideoInfo = {
                     showInfoSheet = true
                     settingsPage = null
+                }
+            )
+        }
+
+        // Hydration break pop-up (on top of everything in the player)
+        if (showHydrationBreak && !isLocked && settingsPage == null) {
+            HydrationBreakOverlay(
+                landscape = constraints.maxWidth > constraints.maxHeight,
+                onResume = {
+                    showHydrationBreak = false
+                    exoPlayer.play()
                 },
                 onClose = {
                     hydrationDismissed = true
