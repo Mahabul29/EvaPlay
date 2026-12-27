@@ -310,10 +310,6 @@ fun EvaVideoPlayer(
     var showDownloadDialog by remember { mutableStateOf(false) }
     var lastInteractionTime by remember { mutableLongStateOf(System.currentTimeMillis()) }
 
-    // Resume prompt
-    var showResumePrompt by remember { mutableStateOf(currentVideo.lastPositionMs > 3000L) }
-    val promptVisible = showResumePrompt && currentVideo.lastPositionMs > 3000L
-
     // Top Bar Sheets state
     var showCastDialog by remember { mutableStateOf(false) }
     var showLanguageSheet by remember { mutableStateOf(false) }
@@ -472,12 +468,11 @@ fun EvaVideoPlayer(
             Uri.parse(rawUri)
         }
         val mediaItem = MediaItem.fromUri(mediaUri)
-        // Continue where the video was left; the "Start from beginning" button lets the user restart.
+        // Continue where the video was left; the history menu can play it from the start.
         // The position is given before prepare(), so the file is not loaded at 0:00 first.
         val resume = currentVideo.lastPositionMs > 3000L
         exoPlayer.setMediaItem(mediaItem, if (resume) currentVideo.lastPositionMs else 0L)
         exoPlayer.prepare()
-        showResumePrompt = resume
         exoPlayer.play()
     }
 
@@ -708,7 +703,6 @@ fun EvaVideoPlayer(
         val skipSeconds by androidx.compose.runtime.rememberUpdatedState(settings.skipDurationSeconds)
         fun doubleTapSkip(direction: Int) {
             seekSafely(exoPlayer.currentPosition + direction * skipSeconds * 1000L)
-            showResumePrompt = false
             lastSkip[0] = System.currentTimeMillis()
             lastSkip[1] = direction.toLong()
             hudDoubleTap = (if (direction > 0) "+" else "-") + "${skipSeconds}s"
@@ -868,31 +862,6 @@ fun EvaVideoPlayer(
                 title = currentVideo.title,
                 onDismiss = { showDownloadDialog = false },
                 onMessage = { viewModel.showToast(it) }
-            )
-        }
-
-        // Resume prompt: bottom left, just above the seek bar.
-        // It disappears by itself, and as soon as you skip or drag the bar.
-        androidx.compose.runtime.LaunchedEffect(promptVisible) {
-            if (promptVisible) {
-                kotlinx.coroutines.delay(8000L)
-                showResumePrompt = false
-            }
-        }
-        AnimatedVisibility(
-            visible = promptVisible,
-            enter = fadeIn(tween(350)) + slideInVertically(tween(350)) { it / 2 },
-            exit = fadeOut(tween(250)) + slideOutVertically(tween(250)) { it / 2 },
-            modifier = Modifier
-                .align(Alignment.BottomStart)
-                .padding(start = 24.dp, end = 20.dp, bottom = 86.dp)
-                .widthIn(max = 340.dp)
-        ) {
-            StartFromBeginningBar(
-                onStartOver = {
-                    exoPlayer.seekTo(0L)
-                    showResumePrompt = false
-                }
             )
         }
 
@@ -1101,7 +1070,6 @@ fun EvaVideoPlayer(
                             val skipBox = if (isWide) 68.dp else 56.dp
                             SkipRoundButton(settings.skipDurationSeconds, isForward = false, box = skipBox) {
                                 seekSafely(exoPlayer.currentPosition - settings.skipDurationSeconds * 1000L)
-                                showResumePrompt = false
                                 lastInteractionTime = System.currentTimeMillis()
                             }
                             IconButton(
@@ -1124,7 +1092,6 @@ fun EvaVideoPlayer(
                             }
                             SkipRoundButton(settings.skipDurationSeconds, isForward = true, box = skipBox) {
                                 seekSafely(exoPlayer.currentPosition + settings.skipDurationSeconds * 1000L)
-                                showResumePrompt = false
                                 lastInteractionTime = System.currentTimeMillis()
                             }
                         }
@@ -1153,7 +1120,6 @@ fun EvaVideoPlayer(
                                         currentPositionMs = target
                                     }
                                     scrubFraction = null
-                                    showResumePrompt = false
                                     lastInteractionTime = System.currentTimeMillis()
                                 },
                                 markers = listOfNotNull(repeatPointA, repeatPointB).map { it.toFloat() / total },
@@ -1249,21 +1215,9 @@ fun EvaVideoPlayer(
                     settingsPage = null
                     showVideoControlSheet = true
                 },
-                onSkipIntro = {
-                    seekSafely(exoPlayer.currentPosition + 85_000L)
-                    showResumePrompt = false
+                onVideoInfo = {
+                    showInfoSheet = true
                     settingsPage = null
-                }
-            )
-        }
-
-        // Hydration break pop-up (on top of everything in the player)
-        if (showHydrationBreak && !isLocked && settingsPage == null) {
-            HydrationBreakOverlay(
-                landscape = constraints.maxWidth > constraints.maxHeight,
-                onResume = {
-                    showHydrationBreak = false
-                    exoPlayer.play()
                 },
                 onClose = {
                     hydrationDismissed = true
@@ -1543,31 +1497,6 @@ fun EvaVideoPlayer(
     // Feedback Dialog
     if (showFeedbackDialog) {
         FeedbackDialog(onDismiss = { showFeedbackDialog = false })
-    }
-}
-
-@Composable
-private fun StartFromBeginningBar(
-    onStartOver: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Card(
-        colors = CardDefaults.cardColors(containerColor = Color(0xFF0E1630)),
-        shape = RoundedCornerShape(50),
-        modifier = modifier
-    ) {
-        Button(
-            onClick = onStartOver,
-            colors = ButtonDefaults.buttonColors(containerColor = GreenAccent),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 18.dp, vertical = 8.dp)
-        ) {
-            Text(
-                stringResource(R.string.start_from_beginning),
-                color = MaterialTheme.colorScheme.onPrimary,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Bold
-            )
-        }
     }
 }
 

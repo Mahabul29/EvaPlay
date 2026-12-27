@@ -81,12 +81,14 @@ fun VideoMoveDialog(
         title = { Text(title, color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 18.sp) },
         text = {
             Column {
-                // Storage selector
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                    StorageTab("Phone memory", Icons.Default.PhoneAndroid, !sdTab, true, Modifier.weight(1f)) { sdTab = false }
-                    StorageTab("SD card", Icons.Default.SdCard, sdTab, hasSdCard, Modifier.weight(1f)) { sdTab = true }
+                // Storage selector (only when an SD card is inserted)
+                if (hasSdCard) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                        StorageTab("Phone memory", Icons.Default.PhoneAndroid, !sdTab, true, Modifier.weight(1f)) { sdTab = false }
+                        StorageTab("SD card", Icons.Default.SdCard, sdTab, true, Modifier.weight(1f)) { sdTab = true }
+                    }
+                    Spacer(Modifier.height(8.dp))
                 }
-                Spacer(Modifier.height(8.dp))
 
                 if (onAllowAccess != null) {
                     MoveRow(

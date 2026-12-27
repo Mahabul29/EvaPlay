@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
@@ -81,7 +82,7 @@ internal fun CastFlixSettingsPanel(
     speed: Float,
     onSelectSpeed: (Float) -> Unit,
     onTrackChosen: () -> Unit,
-    onSkipIntro: () -> Unit,
+    onVideoInfo: () -> Unit,
     onOpenVideoControls: () -> Unit
 ) {
     fun tracksOf(type: Int) = tracks.groups
@@ -187,8 +188,8 @@ internal fun CastFlixSettingsPanel(
                         PanelRow(Icons.Default.Speed, "Speed", speedName(speed)) { onNavigate(PAGE_SPEED) }
                     }
                     item {
-                        PanelRow(Icons.Default.FastForward, "Skip intro", "+85 seconds", showChevron = false) {
-                            onSkipIntro()
+                        PanelRow(Icons.Default.Info, "Video information", "Name, size, resolution", showChevron = false) {
+                            onVideoInfo()
                         }
                     }
                     item {

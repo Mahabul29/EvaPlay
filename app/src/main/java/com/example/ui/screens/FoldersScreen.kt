@@ -29,6 +29,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import com.example.ui.components.FolderCard
 import com.example.ui.components.HistoryRowSection
 import com.example.ui.components.QuickActionRow
+import com.example.ui.components.VideoListCard
 import com.example.ui.theme.DarkBackground
 import com.example.ui.theme.GreenAccent
 import com.example.ui.theme.TextPrimary
@@ -47,6 +48,8 @@ fun FoldersScreen(
     val isSearchOpen by viewModel.isSearchOpen.collectAsState()
     val searchQuery by viewModel.searchQuery.collectAsState()
     val sortMode by viewModel.sortMode.collectAsState()
+    // While searching, this screen lists the video files themselves
+    val searchVideos by viewModel.displayedVideos.collectAsState()
 
     val showHistory = historyVideos.isNotEmpty() && searchQuery.isEmpty()
     val isEmpty = displayedFolders.isEmpty() && historyVideos.isEmpty()
@@ -69,7 +72,36 @@ fun FoldersScreen(
         onRefreshClick = { viewModel.refreshMedia() }
     )
 
-    LazyColumn(
+    if (isSearchOpen) {
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 80.dp)
+        ) {
+            if (searchVideos.isEmpty()) {
+                item {
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier.fillParentMaxWidth().padding(vertical = 80.dp)
+                    ) { Text("No videos found", color = TextSecondary, fontSize = 15.sp) }
+                }
+            }
+            items(searchVideos, key = { it.uriString }) { video ->
+                VideoListCard(
+                    video = video,
+                    onClick = {
+                        viewModel.navigateTo(
+                            ScreenRoute.Player(video = video, playlist = searchVideos, startIndex = searchVideos.indexOf(video))
+                        )
+                    },
+                    onMenuClick = { viewModel.openActionSheet(video) },
+                    onLongClick = { viewModel.openActionSheet(video) },
+                    modifier = Modifier.padding(bottom = 8.dp)
+                )
+            }
+        }
+    } else LazyColumn(
         modifier = Modifier
             .fillMaxWidth()
             .weight(1f),

@@ -185,10 +185,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _isSearchOpen = MutableStateFlow(false)
     val isSearchOpen: StateFlow<Boolean> = _isSearchOpen.asStateFlow()
 
-    private val _sortMode = MutableStateFlow(SortMode.NAME_ASC)
+    // Sort order and list/grid view are remembered after the app is closed
+    private val viewPrefs = application.getSharedPreferences("eva_view", android.content.Context.MODE_PRIVATE)
+    private val _sortMode = MutableStateFlow(
+        SortMode.values().firstOrNull { it.name == viewPrefs.getString("sort", null) } ?: SortMode.NAME_ASC
+    )
     val sortMode: StateFlow<SortMode> = _sortMode.asStateFlow()
 
-    private val _isVideoGrid = MutableStateFlow(false)
+    private val _isVideoGrid = MutableStateFlow(viewPrefs.getBoolean("video_grid", false))
     val isVideoGrid: StateFlow<Boolean> = _isVideoGrid.asStateFlow()
 
     private val _videoFilterChip = MutableStateFlow("All") // "All", "Recent", "Favorites"
@@ -395,10 +399,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setSortMode(mode: SortMode) {
         _sortMode.value = mode
+        viewPrefs.edit().putString("sort", mode.name).apply()
     }
 
     fun toggleVideoGrid() {
         _isVideoGrid.value = !_isVideoGrid.value
+        viewPrefs.edit().putBoolean("video_grid", _isVideoGrid.value).apply()
     }
 
     fun setVideoFilterChip(chip: String) {

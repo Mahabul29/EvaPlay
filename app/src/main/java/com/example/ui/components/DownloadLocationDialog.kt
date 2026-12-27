@@ -98,13 +98,6 @@ fun DownloadLocationDialog(
                             onClick = { pickSdFolder() }
                         )
                     }
-                } else {
-                    Text(
-                        "No SD card detected.",
-                        color = TextSecondary,
-                        fontSize = 12.sp,
-                        modifier = Modifier.padding(top = 8.dp, start = 4.dp)
-                    )
                 }
             }
         },
