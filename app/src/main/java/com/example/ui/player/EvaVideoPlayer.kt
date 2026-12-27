@@ -214,17 +214,6 @@ fun EvaVideoPlayer(
             .setMediaSourceFactory(
                 androidx.media3.exoplayer.source.DefaultMediaSourceFactory(dataSourceFactory, SeekableMkvExtractorsFactory())
             )
-            // Start playing after less buffering than the default (2.5 s), so videos open faster
-            .setLoadControl(
-                androidx.media3.exoplayer.DefaultLoadControl.Builder()
-                    .setBufferDurationsMs(
-                        androidx.media3.exoplayer.DefaultLoadControl.DEFAULT_MIN_BUFFER_MS,
-                        androidx.media3.exoplayer.DefaultLoadControl.DEFAULT_MAX_BUFFER_MS,
-                        700,  // buffer needed to start or after a seek
-                        2000  // buffer needed after running out
-                    )
-                    .build()
-            )
             .build().apply {
             playWhenReady = true
             videoScalingMode = C.VIDEO_SCALING_MODE_SCALE_TO_FIT
