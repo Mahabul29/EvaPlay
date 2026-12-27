@@ -116,7 +116,7 @@ fun PlayerSidePanel(
         ) {
             // Landscape: half of the screen. Portrait: most of the width.
             val panelW = if (panelWidth != Dp.Unspecified) panelWidth
-                else maxWidth * (if (maxWidth > maxHeight) 0.5f else 0.85f) // exactly the right half in landscape
+                else maxWidth * (if (maxWidth > maxHeight) 0.58f else 0.92f) // exactly the right half in landscape
             val panelShape = RoundedCornerShape(topStart = 22.dp, bottomStart = 22.dp)
             Box(modifier = Modifier.fillMaxSize()) {
                 AnimatedVisibility(
@@ -149,7 +149,7 @@ fun PlayerSidePanel(
                         ) {
                             Icon(Icons.Default.ArrowBackIosNew, contentDescription = stringResource(R.string.close), tint = TextPrimary, modifier = Modifier.size(20.dp))
                             Spacer(Modifier.width(12.dp))
-                            Text(title, color = TextPrimary, fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(title, color = TextPrimary, fontSize = 22.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                         Column(
                             modifier = Modifier
@@ -195,7 +195,7 @@ fun PlayerChoiceRow(
                 Text(
                     label,
                     color = if (selected) GreenAccent else TextPrimary,
-                    fontSize = 17.sp,
+                    fontSize = 19.sp,
                     fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis

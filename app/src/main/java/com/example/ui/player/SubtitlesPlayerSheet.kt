@@ -4,11 +4,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -18,27 +16,35 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.ui.theme.DividerDark
 import com.example.ui.theme.GreenAccent
 import com.example.ui.theme.TextPrimary
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import com.example.data.model.PlayerSettings
 
-/** Subtitle picker, shown as a clean centred popup. [tracks] always starts with "Off". */
+/** Subtitle names first, the subtitle settings below them. [tracks] always starts with "Off". */
 @Composable
 fun SubtitlesPlayerSheet(
     selectedSubtitleTrack: String,
     onSelectSubtitleTrack: (String) -> Unit,
-    subDelayMs: Int,
-    onSubDelayChange: (Int) -> Unit,
-    onOpenStyleSettings: () -> Unit,
-    onLoadFromFile: () -> Unit,
+    settings: PlayerSettings,
+    onStyleChange: (PlayerSettings) -> Unit,
     onDismiss: () -> Unit,
-    tracks: List<String> = listOf("Off"),
-    textSizeSp: Int = 18,
-    onTextSizeChange: (Int) -> Unit = {},
-    onTextSizeCommit: (Int) -> Unit = {}
+    tracks: List<String> = listOf("Off")
 ) {
-    var delay by remember(subDelayMs) { mutableFloatStateOf(subDelayMs.toFloat()) }
-    var size by remember { mutableFloatStateOf(textSizeSp.toFloat()) }
+    var size by remember { mutableFloatStateOf(settings.subTextSizeSp.toFloat()) }
     PlayerCenterDialog(title = "Subtitles", onDismiss = onDismiss) {
         tracks.forEach { track ->
             PlayerChoiceRow(
@@ -47,29 +53,55 @@ fun SubtitlesPlayerSheet(
                 onClick = { onSelectSubtitleTrack(track) }
             )
         }
-        HorizontalDivider(color = DividerDark, modifier = Modifier.padding(vertical = 4.dp, horizontal = 8.dp))
-        Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp)) {
-            // Text size: changes the subtitles on the video right away
-            Text("Text size: ${size.toInt()} sp", color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+        Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 16.dp)) {
+            Text("Subtitle settings", color = GreenAccent, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(14.dp))
+
+            Label("Size: ${size.toInt()}")
             Slider(
-                value = size.coerceIn(10f, 48f),
-                onValueChange = { size = it; onTextSizeChange(it.toInt()) },
-                onValueChangeFinished = { onTextSizeCommit(size.toInt()) },
-                valueRange = 10f..48f,
+                value = size.coerceIn(10f, 40f),
+                onValueChange = { size = it },
+                onValueChangeFinished = { onStyleChange(settings.copy(subTextSizeSp = size.toInt())) },
+                valueRange = 10f..40f,
                 colors = SliderDefaults.colors(thumbColor = GreenAccent, activeTrackColor = GreenAccent)
             )
-            Text("Subtitle delay: ${delay.toInt()} ms", color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-            Slider(
-                value = delay.coerceIn(-5000f, 5000f),
-                onValueChange = { delay = it },
-                valueRange = -5000f..5000f,
-                onValueChangeFinished = { onSubDelayChange(delay.toInt()) },
-                colors = SliderDefaults.colors(thumbColor = GreenAccent, activeTrackColor = GreenAccent)
-            )
-            Row {
-                TextButton(onClick = onLoadFromFile) { Text("Load file", color = GreenAccent, fontSize = 12.sp) }
-                TextButton(onClick = onOpenStyleSettings) { Text("Style", color = GreenAccent, fontSize = 12.sp) }
+
+            Label("Text color")
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.padding(vertical = 10.dp)) {
+                listOf("#FFFFFF", "#FFFF00", "#00E676", "#448AFF").forEach { hex ->
+                    val selected = settings.subTextColorHex.equals(hex, ignoreCase = true)
+                    Box(
+                        Modifier
+                            .size(40.dp)
+                            .clip(CircleShape)
+                            .background(Color(android.graphics.Color.parseColor(hex)))
+                            .border(if (selected) 4.dp else 1.dp, if (selected) GreenAccent else Color.Gray, CircleShape)
+                            .clickable { onStyleChange(settings.copy(subTextColorHex = hex)) }
+                    )
+                }
             }
+
+            ToggleRow("Background", !settings.subBgColorHex.startsWith("#00")) { on ->
+                onStyleChange(settings.copy(subBgColorHex = if (on) "#80000000" else "#00000000"))
+            }
+            ToggleRow("Bold", settings.subBold) { onStyleChange(settings.copy(subBold = it)) }
         }
+    }
+}
+
+@Composable
+private fun Label(text: String) {
+    Text(text, color = TextPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+}
+
+@Composable
+private fun ToggleRow(text: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.weight(1f)) { Label(text) }
+        Switch(
+            checked = checked,
+            onCheckedChange = onChange,
+            colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = GreenAccent)
+        )
     }
 }

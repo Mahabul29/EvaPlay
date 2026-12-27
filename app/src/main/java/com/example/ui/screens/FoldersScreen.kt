@@ -144,13 +144,8 @@ fun FoldersScreen(
                 )
             }
 
-            itemsIndexed(displayedFolders, key = { _, f -> f.path }) { idx, folder ->
-                        val pos = groupPos(
-                            prevIsRow = idx > 0,
-                            nextIsRow = idx < displayedFolders.lastIndex
-                        )
+            itemsIndexed(displayedFolders, key = { _, f -> f.path }) { _, folder ->
                         FolderCard(
-                            position = pos,
                             folder = folder,
                             onClick = {
                                 viewModel.navigateTo(ScreenRoute.FolderDetail(folder.name, folder.path))
@@ -159,7 +154,7 @@ fun FoldersScreen(
                             onMenuClick = { viewModel.openFolderSheet(folder) },
                             modifier = Modifier.padding(
                                 start = 16.dp, end = 16.dp,
-                                bottom = if (pos == GroupPos.Single || pos == GroupPos.Last) 12.dp else 0.dp
+                                bottom = 10.dp
                             )
                         )
             }

@@ -632,6 +632,7 @@ fun EvaVideoPlayer(
                 },
                 update = { view ->
                     if (view.player !== exoPlayer) view.player = exoPlayer
+                    view.applySubtitleStyle(settings)
                     view.resizeMode = when (currentAspectMode) {
                         AspectMode.FIT -> AspectRatioFrameLayout.RESIZE_MODE_FIT
                         AspectMode.FILL -> AspectRatioFrameLayout.RESIZE_MODE_FILL
@@ -1007,14 +1008,14 @@ fun EvaVideoPlayer(
                         }
 
                         // Icons on the right: Subtitles, Audio language, Queue
-                        IconButton(onClick = { showSubtitlesSheet = true }, modifier = Modifier.size(40.dp)) {
-                            Icon(imageVector = Icons.Default.ClosedCaption, contentDescription = "CC", tint = Color.White, modifier = Modifier.size(20.dp))
+                        IconButton(onClick = { showSubtitlesSheet = true }, modifier = Modifier.size(46.dp)) {
+                            Icon(imageVector = Icons.Default.ClosedCaption, contentDescription = "CC", tint = Color.White, modifier = Modifier.size(25.dp))
                         }
-                        IconButton(onClick = { showLanguageSheet = true }, modifier = Modifier.size(40.dp)) {
-                            Icon(imageVector = Icons.Default.Translate, contentDescription = "Audio Language", tint = Color.White, modifier = Modifier.size(20.dp))
+                        IconButton(onClick = { showLanguageSheet = true }, modifier = Modifier.size(46.dp)) {
+                            Icon(imageVector = Icons.Default.Translate, contentDescription = "Audio Language", tint = Color.White, modifier = Modifier.size(25.dp))
                         }
-                        IconButton(onClick = { showQueueSheet = true }, modifier = Modifier.size(40.dp)) {
-                            Icon(imageVector = Icons.Default.Folder, contentDescription = "Queue", tint = Color.White, modifier = Modifier.size(20.dp))
+                        IconButton(onClick = { showQueueSheet = true }, modifier = Modifier.size(46.dp)) {
+                            Icon(imageVector = Icons.Default.Folder, contentDescription = "Queue", tint = Color.White, modifier = Modifier.size(25.dp))
                         }
                     }
 
@@ -1405,10 +1406,23 @@ fun EvaVideoPlayer(
                 pickedSubtitleLabel = label
                 exoPlayer.selectTextGroup(textGroups.getOrNull(textLabels.indexOf(label)))
             },
-            subDelayMs = subtitleDelayMs,
-            onSubDelayChange = { subtitleDelayMs = it },
-            onOpenStyleSettings = { viewModel.navigateTo(ScreenRoute.SubtitleSettings) },
-            onLoadFromFile = { Toast.makeText(context, "Browse storage for .srt, .ass, or .vtt...", Toast.LENGTH_SHORT).show() },
+            settings = settings,
+            onStyleChange = { new ->
+                coroutineScope.launch {
+                    viewModel.settingsRepo.updateSubtitleSettings(
+                        lang = new.defaultSubtitleLanguage,
+                        textSizeSp = new.subTextSizeSp,
+                        textColorHex = new.subTextColorHex,
+                        bgColorHex = new.subBgColorHex,
+                        bold = new.subBold,
+                        edgeStyle = new.subEdgeStyle,
+                        position = new.subPosition,
+                        delayMs = new.subDelayMs,
+                        autoLoad = new.subAutoLoadFromFolder,
+                        encoding = new.subEncoding
+                    )
+                }
+            },
             onDismiss = { showSubtitlesSheet = false },
             tracks = listOf("Off") + textLabels
         )
@@ -1608,4 +1622,24 @@ private fun formatMs(ms: Long): String {
     } else {
         String.format("%02d:%02d", minutes, seconds)
     }
+}
+
+/** Applies the saved subtitle size, colour, background and bold to the video. */
+private fun PlayerView.applySubtitleStyle(settings: com.example.data.model.PlayerSettings) {
+    val subtitles = subtitleView ?: return
+    fun colour(hex: String, fallback: Int) =
+        try { android.graphics.Color.parseColor(hex) } catch (_: Exception) { fallback }
+    subtitles.setApplyEmbeddedStyles(false)
+    subtitles.setApplyEmbeddedFontSizes(false)
+    subtitles.setFixedTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, settings.subTextSizeSp.toFloat())
+    subtitles.setStyle(
+        androidx.media3.ui.CaptionStyleCompat(
+            colour(settings.subTextColorHex, android.graphics.Color.WHITE),
+            colour(settings.subBgColorHex, android.graphics.Color.TRANSPARENT),
+            android.graphics.Color.TRANSPARENT,
+            androidx.media3.ui.CaptionStyleCompat.EDGE_TYPE_OUTLINE,
+            android.graphics.Color.BLACK,
+            if (settings.subBold) android.graphics.Typeface.DEFAULT_BOLD else android.graphics.Typeface.DEFAULT
+        )
+    )
 }

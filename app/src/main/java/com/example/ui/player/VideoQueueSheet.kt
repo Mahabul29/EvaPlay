@@ -59,13 +59,13 @@ fun VideoQueueSheet(
         queue.forEachIndexed { index, video ->
             val playing = index == currentIndex
             Row(
-                Modifier.fillMaxWidth().clickable { onSelectIndex(index); onDismiss() }.padding(vertical = 9.dp, horizontal = 4.dp),
+                Modifier.fillMaxWidth().clickable { onSelectIndex(index); onDismiss() }.padding(vertical = 13.dp, horizontal = 4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                if (playing) Icon(Icons.Default.PlayArrow, contentDescription = "Now playing", tint = GreenAccent, modifier = Modifier.size(18.dp)) else Spacer(Modifier.size(18.dp))
+                if (playing) Icon(Icons.Default.PlayArrow, contentDescription = "Now playing", tint = GreenAccent, modifier = Modifier.size(22.dp)) else Spacer(Modifier.size(22.dp))
                 Column(Modifier.weight(1f).padding(start = 8.dp)) {
-                    Text(video.title, color = if (playing) GreenAccent else TextPrimary, fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, fontWeight = if (playing) FontWeight.SemiBold else FontWeight.Normal)
-                    Text(video.durationFormatted, color = TextSecondary, fontSize = 11.sp)
+                    Text(video.title, color = if (playing) GreenAccent else TextPrimary, fontSize = 16.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, fontWeight = if (playing) FontWeight.SemiBold else FontWeight.Normal)
+                    Text(video.durationFormatted, color = TextSecondary, fontSize = 13.sp)
                 }
             }
             HorizontalDivider(color = DarkSurfaceContainer)
