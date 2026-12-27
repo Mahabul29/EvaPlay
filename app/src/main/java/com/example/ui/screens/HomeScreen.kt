@@ -124,7 +124,7 @@ fun HomeScreen(
                 .padding(bottom = innerPadding.calculateBottomPadding())
         ) {
             val historyForPopup by viewModel.displayedHistoryVideos.collectAsState()
-            // Swipe left <-> right: Folders -> Videos -> Share -> Settings (and back)
+            // Tabs change only from the bottom bar; swiping between them is turned off
             val tabs = MainTab.values()
             val pagerState = androidx.compose.foundation.pager.rememberPagerState(
                 initialPage = selectedTab.ordinal,
@@ -132,14 +132,14 @@ fun HomeScreen(
             )
             var tabDrivenScroll by remember { androidx.compose.runtime.mutableStateOf(false) }
 
-            // Bottom bar tap -> animate the pager to that page
+            // Bottom bar tap -> jump to that page
             LaunchedEffect(selectedTab) {
                 if (pagerState.currentPage != selectedTab.ordinal) {
                     tabDrivenScroll = true
-                    try { pagerState.animateScrollToPage(selectedTab.ordinal) } finally { tabDrivenScroll = false }
+                    try { pagerState.scrollToPage(selectedTab.ordinal) } finally { tabDrivenScroll = false }
                 }
             }
-            // Swipe -> highlight the matching bottom tab while dragging
+            // Keep the bottom tab in step with the page
             LaunchedEffect(pagerState) {
                 androidx.compose.runtime.snapshotFlow { pagerState.currentPage }.collect { page ->
                     if (!tabDrivenScroll && tabs[page] != viewModel.selectedTab.value) {
@@ -150,6 +150,7 @@ fun HomeScreen(
 
             androidx.compose.foundation.pager.HorizontalPager(
                 state = pagerState,
+                userScrollEnabled = false,
                 modifier = Modifier.fillMaxSize(),
                 beyondViewportPageCount = 1,
                 key = { tabs[it].name }
