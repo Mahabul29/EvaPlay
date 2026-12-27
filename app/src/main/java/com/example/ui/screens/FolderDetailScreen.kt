@@ -251,7 +251,26 @@ fun FolderDetailScreen(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    items(folderVideos, key = { it.uriString }) { video ->
+                    items(folderVideos.take(AD_AFTER_VIDEOS), key = { it.uriString }) { video ->
+                                VideoGridCard(
+                            video = video,
+                            isSelectionMode = isSelecting,
+                            isSelected = video.uriString in selectedUris,
+                            onLongClick = { viewModel.toggleSelection(video) },
+                            onClick = {
+                                if (isSelecting) viewModel.toggleSelection(video) else openVideo(video)
+                            },
+                            onMenuClick = { viewModel.openActionSheet(video) }
+                        )
+                    }
+                    if (folderVideos.size >= AD_AFTER_VIDEOS) {
+                        item(key = "monetag_folder", span = { GridItemSpan(maxLineSpan) }) {
+                            com.example.ads.MonetagAd(
+                                zoneId = com.example.ads.MonetagConfig.ZONE_HOME
+                            )
+                        }
+                    }
+                    items(folderVideos.drop(AD_AFTER_VIDEOS), key = { it.uriString }) { video ->
                                 VideoGridCard(
                             video = video,
                             isSelectionMode = isSelecting,
@@ -269,7 +288,28 @@ fun FolderDetailScreen(
                     modifier = Modifier.weight(1f).fillMaxWidth(),
                     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = bottomPad)
                 ) {
-                    items(folderVideos, key = { it.uriString }) { video ->
+                    items(folderVideos.take(AD_AFTER_VIDEOS), key = { it.uriString }) { video ->
+                                VideoListCard(
+                            video = video,
+                            isSelectionMode = isSelecting,
+                            isSelected = video.uriString in selectedUris,
+                            onLongClick = { viewModel.toggleSelection(video) },
+                            onClick = {
+                                if (isSelecting) viewModel.toggleSelection(video) else openVideo(video)
+                            },
+                            onMenuClick = { viewModel.openActionSheet(video) },
+                            modifier = Modifier.padding(bottom = 10.dp)
+                        )
+                    }
+                    if (folderVideos.size >= AD_AFTER_VIDEOS) {
+                        item(key = "monetag_folder") {
+                            com.example.ads.MonetagAd(
+                                zoneId = com.example.ads.MonetagConfig.ZONE_HOME,
+                                modifier = Modifier.padding(bottom = 10.dp)
+                            )
+                        }
+                    }
+                    items(folderVideos.drop(AD_AFTER_VIDEOS), key = { it.uriString }) { video ->
                                 VideoListCard(
                             video = video,
                             isSelectionMode = isSelecting,
@@ -299,6 +339,9 @@ fun FolderDetailScreen(
         )
     }
 }
+
+/** The ad is placed after this many videos. */
+private const val AD_AFTER_VIDEOS = 8
 
 private enum class StorageFilter { PHONE, SD }
 
