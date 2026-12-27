@@ -58,6 +58,8 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.window.Dialog
 import com.example.R
+import com.example.ui.components.GlassBlur
+import com.example.ui.components.glass
 import androidx.compose.ui.window.DialogProperties
 import com.example.ui.theme.DarkSurface
 import com.example.ui.theme.GreenAccent
@@ -75,6 +77,9 @@ fun PlayerSidePanel(
     onDismiss: () -> Unit,
     panelWidth: Dp = Dp.Unspecified,
     scrollable: Boolean = true,
+    alwaysDark: Boolean = false,
+    /** When set, back arrow / back button go here (a sub-page) instead of closing the panel. */
+    onBack: (() -> Unit)? = null,
     content: @Composable () -> Unit
 ) {
     var visible by remember { mutableStateOf(false) }
@@ -88,10 +93,11 @@ fun PlayerSidePanel(
             scope.launch { delay(220); onDismiss() }
         }
     }
-    BackHandler(onBack = close)
+    BackHandler(onBack = { onBack?.invoke() ?: close() })
+    val headerColor = if (alwaysDark) Color.White else TextPrimary
 
     Dialog(
-        onDismissRequest = close,
+        onDismissRequest = { onBack?.invoke() ?: close() },
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
     ) {
         // Make the dialog window cover the whole screen so the panel is pinned to the real right edge
@@ -109,6 +115,7 @@ fun PlayerSidePanel(
                 }
             }
         }
+        GlassBlur()
         androidx.compose.foundation.layout.BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
@@ -130,8 +137,7 @@ fun PlayerSidePanel(
                         modifier = Modifier
                             .fillMaxHeight()
                             .width(panelW)
-                            .clip(panelShape)
-                            .background(DarkSurface)
+                            .glass(panelShape, alwaysDark)
                             // swallow taps so touching the panel does not close it
                             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
                             // The window is full-screen (NO_LIMITS), so keep the content clear of the
@@ -144,12 +150,12 @@ fun PlayerSidePanel(
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { close() }
+                                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { onBack?.invoke() ?: close() }
                                 .padding(horizontal = 14.dp, vertical = 14.dp)
                         ) {
-                            Icon(Icons.Default.ArrowBackIosNew, contentDescription = stringResource(R.string.close), tint = TextPrimary, modifier = Modifier.size(20.dp))
+                            Icon(Icons.Default.ArrowBackIosNew, contentDescription = stringResource(R.string.close), tint = headerColor, modifier = Modifier.size(20.dp))
                             Spacer(Modifier.width(12.dp))
-                            Text(title, color = TextPrimary, fontSize = 22.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(title, color = headerColor, fontSize = 22.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                         Column(
                             modifier = Modifier
