@@ -10,6 +10,22 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 import com.example.data.SdCardStorage
+import com.example.data.repository.MediaRepository
+import com.example.ui.theme.DarkSurfaceElevated
+import com.example.ui.theme.GreenAccent
+import com.example.ui.theme.TextPrimary
+import com.example.ui.theme.TextSecondary
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.Text
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.ui.viewmodel.MainViewModel
 import com.example.ui.viewmodel.ScreenRoute
 
@@ -39,6 +55,10 @@ fun VideoSheetsHost(viewModel: MainViewModel) {
     LaunchedEffect(deleteSender) {
         deleteSender?.let { deleteLauncher.launch(IntentSenderRequest.Builder(it).build()) }
     }
+
+    // ---- Progress while files are being moved ----
+    val moveProgress by viewModel.moveProgress.collectAsState()
+    moveProgress?.let { MoveProgressDialog(it) }
 
     // ---- Folder 3-dot menu (Move / Delete / Share / Rename) ----
     val folderSheet by viewModel.folderSheet.collectAsState()
@@ -184,4 +204,28 @@ fun VideoSheetsHost(viewModel: MainViewModel) {
             onDismiss = { viewModel.dismissAddToPlaylistDialog() }
         )
     }
+}
+
+/** Cannot be dismissed: it closes by itself when the move ends. */
+@Composable
+private fun MoveProgressDialog(progress: MediaRepository.MoveProgress) {
+    AlertDialog(
+        onDismissRequest = { },
+        confirmButton = { },
+        containerColor = DarkSurfaceElevated,
+        title = { Text("Moving ${progress.index} of ${progress.count}", color = TextPrimary) },
+        text = {
+            Column {
+                Text(progress.name, color = TextSecondary, fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Spacer(Modifier.height(14.dp))
+                LinearProgressIndicator(
+                    progress = { progress.fraction },
+                    color = GreenAccent,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Spacer(Modifier.height(8.dp))
+                Text("${(progress.fraction * 100).toInt()}%", color = TextPrimary, fontSize = 13.sp)
+            }
+        }
+    )
 }

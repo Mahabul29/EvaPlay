@@ -581,9 +581,16 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun confirmFolderMove(folder: FolderItem, destination: FolderItem) {
         _folderMoveTarget.value = null
         viewModelScope.launch {
-            finishMove(mediaRepo.moveVideos(videosInFolder(folder), destination.path), destination.name)
+            finishMove(runMove(videosInFolder(folder), destination.path), destination.name)
         }
     }
+
+    private suspend fun runMove(videos: List<VideoItem>, destDir: String): MediaRepository.MoveResult =
+        try {
+            mediaRepo.moveVideos(videos, destDir) { _moveProgress.value = it }
+        } finally {
+            _moveProgress.value = null
+        }
 
     /**
      * Ends a move. If some originals need permission to be removed, the system asks once. When that
@@ -619,6 +626,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     // ---------------- Move videos (phone folders or SD card) ----------------
     class SdMoveRequest(val videos: List<VideoItem>, val forcePick: Boolean)
 
+    /** Not null while files are being moved; drives the progress dialog. */
+    private val _moveProgress = MutableStateFlow<MediaRepository.MoveProgress?>(null)
+    val moveProgress: StateFlow<MediaRepository.MoveProgress?> = _moveProgress.asStateFlow()
+
     private val _moveVideos = MutableStateFlow<List<VideoItem>?>(null)
     val moveVideos: StateFlow<List<VideoItem>?> = _moveVideos.asStateFlow()
 
@@ -637,7 +648,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun confirmMoveVideos(videos: List<VideoItem>, destination: FolderItem) {
         _moveVideos.value = null
         viewModelScope.launch {
-            finishMove(mediaRepo.moveVideos(videos, destination.path), destination.name)
+            finishMove(runMove(videos, destination.path), destination.name)
         }
     }
 
@@ -655,7 +666,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _sdMoveRequest.value = null
         viewModelScope.launch {
             showToast(if (videos.size == 1) "Moving to SD card…" else "Moving ${videos.size} videos to SD card…")
-            val (copied, failed) = mediaRepo.copyVideosToTree(videos, tree)
+            val (copied, failed) = try {
+                mediaRepo.copyVideosToTree(videos, tree) { _moveProgress.value = it }
+            } finally {
+                _moveProgress.value = null
+            }
             val deleted = mutableListOf<VideoItem>()
             val needSystem = mutableListOf<VideoItem>()
             for ((v, _) in copied) {

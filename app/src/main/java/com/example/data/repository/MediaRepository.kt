@@ -416,18 +416,34 @@ class MediaRepository(private val context: Context) {
      */
     class MoveResult(val moved: Int, val failed: Int, val leftovers: List<Pair<VideoItem, File>>)
 
+    /** How far a move is: file [index] of [count], and [fraction] (0..1) of all bytes. */
+    data class MoveProgress(val name: String, val index: Int, val count: Int, val fraction: Float)
+
     /** Moves the given videos into [destDir]. */
-    suspend fun moveVideos(videos: List<VideoItem>, destDir: String): MoveResult = withContext(Dispatchers.IO) {
+    suspend fun moveVideos(
+        videos: List<VideoItem>,
+        destDir: String,
+        onProgress: (MoveProgress) -> Unit = {}
+    ): MoveResult = withContext(Dispatchers.IO) {
+        val totalBytes = videos.sumOf { File(it.path).length() }.coerceAtLeast(1L)
+        var doneBytes = 0L
         val leftovers = mutableListOf<Pair<VideoItem, File>>()
         var moved = 0
         var failed = 0
         val touched = mutableListOf<String>()
         val dir = File(destDir)
         if (!dir.exists()) dir.mkdirs()
-        for (v in videos) {
+        for ((i, v) in videos.withIndex()) {
             var copy: File? = null
+            val src = File(v.path)
+            val size = src.length()
+            val before = doneBytes
+            doneBytes += size
+            fun report(written: Long) = onProgress(
+                MoveProgress(src.name, i + 1, videos.size, ((before + written).toFloat() / totalBytes).coerceIn(0f, 1f))
+            )
+            report(0L)
             try {
-                val src = File(v.path)
                 if (!src.exists()) { failed++; continue }
                 // Already in that folder: copying would only make a duplicate
                 if (src.parentFile?.canonicalPath == dir.canonicalPath) { failed++; continue }
@@ -441,7 +457,24 @@ class MediaRepository(private val context: Context) {
                 if (!ok) {
                     // Different volume: copy, then delete the original
                     copy = dest
-                    src.copyTo(dest, overwrite = false)
+                    src.inputStream().use { input ->
+                        dest.outputStream().use { out ->
+                            val buf = ByteArray(256 * 1024)
+                            var written = 0L
+                            var lastReport = 0L
+                            while (true) {
+                                val n = input.read(buf)
+                                if (n < 0) break
+                                out.write(buf, 0, n)
+                                written += n
+                                val now = System.currentTimeMillis()
+                                if (now - lastReport >= 150) {
+                                    lastReport = now
+                                    report(written)
+                                }
+                            }
+                        }
+                    }
                     if (dest.length() == src.length()) {
                         ok = src.delete()
                         if (!ok) {
@@ -477,12 +510,25 @@ class MediaRepository(private val context: Context) {
      * Copies the videos into a folder the user picked (e.g. on the SD card). Returns the videos that
      * were copied completely (the caller then removes the originals) and how many failed.
      */
-    suspend fun copyVideosToTree(videos: List<VideoItem>, tree: android.net.Uri): Pair<List<Pair<VideoItem, android.net.Uri>>, Int> =
+    suspend fun copyVideosToTree(
+        videos: List<VideoItem>,
+        tree: android.net.Uri,
+        onProgress: (MoveProgress) -> Unit = {}
+    ): Pair<List<Pair<VideoItem, android.net.Uri>>, Int> =
         withContext(Dispatchers.IO) {
+            val totalBytes = videos.sumOf { it.sizeBytes }.coerceAtLeast(1L)
+            var doneBytes = 0L
             val copied = mutableListOf<Pair<VideoItem, android.net.Uri>>()
             var failed = 0
-            for (v in videos) {
+            for ((index, v) in videos.withIndex()) {
                 var doc: android.net.Uri? = null
+                val before = doneBytes
+                doneBytes += v.sizeBytes
+                var lastReport = 0L
+                fun report(bytes: Long) = onProgress(
+                    MoveProgress(v.title, index + 1, videos.size, ((before + bytes).toFloat() / totalBytes).coerceIn(0f, 1f))
+                )
+                report(0L)
                 try {
                     val name = File(v.path).name.ifBlank { v.title }
                     val input = if (v.uriString.startsWith("content://")) {
@@ -504,6 +550,11 @@ class MediaRepository(private val context: Context) {
                             if (n < 0) break
                             o.write(buf, 0, n)
                             written += n
+                            val now = System.currentTimeMillis()
+                            if (now - lastReport >= 150) {
+                                lastReport = now
+                                report(written)
+                            }
                         }
                         o.flush()
                     } }
