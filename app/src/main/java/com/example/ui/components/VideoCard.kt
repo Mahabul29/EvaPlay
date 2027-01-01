@@ -320,6 +320,27 @@ private object ThumbCache {
     }
     /** At most 3 frames are decoded at the same time, so fast scrolling never freezes the phone. */
     val gate = kotlinx.coroutines.sync.Semaphore(3)
+
+    /** Saved thumbnails, so the frames are not decoded again every time the app is opened. */
+    private fun file(context: android.content.Context, video: VideoItem): java.io.File {
+        val name = "${video.uriString}|${video.path}|${video.sizeBytes}|${video.dateModified}"
+        val hash = java.security.MessageDigest.getInstance("MD5").digest(name.toByteArray())
+            .joinToString("") { "%02x".format(it) }
+        return java.io.File(java.io.File(context.cacheDir, "thumbs"), "$hash.jpg")
+    }
+
+    fun load(context: android.content.Context, video: VideoItem): android.graphics.Bitmap? {
+        val f = file(context, video)
+        return if (f.exists()) android.graphics.BitmapFactory.decodeFile(f.path) else null
+    }
+
+    fun save(context: android.content.Context, video: VideoItem, bitmap: android.graphics.Bitmap) {
+        try {
+            val f = file(context, video)
+            f.parentFile?.mkdirs()
+            f.outputStream().use { bitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG, 85, it) }
+        } catch (_: Exception) { }
+    }
 }
 
 private fun frameBrightness(b: android.graphics.Bitmap): Float {
@@ -391,7 +412,9 @@ fun VideoThumbnail(video: VideoItem, modifier: Modifier = Modifier) {
             value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                 ThumbCache.gate.acquire()
                 try {
-                    extractThumbnail(context, video)?.also { ThumbCache.cache.put(key, it) }
+                    val thumb = ThumbCache.load(context, video)
+                        ?: extractThumbnail(context, video)?.also { ThumbCache.save(context, video, it) }
+                    thumb?.also { ThumbCache.cache.put(key, it) }
                 } finally {
                     ThumbCache.gate.release()
                 }

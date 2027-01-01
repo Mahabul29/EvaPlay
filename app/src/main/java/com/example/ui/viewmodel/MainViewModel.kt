@@ -36,6 +36,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.Job
@@ -481,7 +482,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             SortMode.DURATION_DESC -> list.sortedByDescending { it.durationMs }
             SortMode.DURATION_ASC -> list.sortedBy { it.durationMs }
         }
-    }.stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
 
     // History Row on top of Folders Screen
     val displayedHistoryVideos: StateFlow<List<VideoItem>> = combine(
@@ -510,7 +511,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 isStream = record.isStream
             )
         }
-    }.stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
 
     // Folders on Folders Screen
     val displayedFolders: StateFlow<List<FolderItem>> = combine(
@@ -557,7 +558,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             else -> byName
         }
         folders.sortedWith(compareByDescending<FolderItem> { it.isReceived }.then(order))
-    }.stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
 
     // ---------------- Folder actions (3-dot menu on folder cards) ----------------
     private val _folderSheet = MutableStateFlow<FolderItem?>(null)

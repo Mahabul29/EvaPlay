@@ -28,7 +28,7 @@ jobs:
 
       - name: Build APK
         run: |
-          gradle assembleGithubDebug assembleAmazonRelease --console=plain > build.log 2>&1 || {
+          gradle assembleGithubRelease assembleAmazonRelease --console=plain > build.log 2>&1 || {
             echo "BUILD FAILED. Kotlin errors:"
             grep -E "^e: " build.log | sed "s#file://$GITHUB_WORKSPACE/##" | sed 's/^/::error::/'
             echo "---- Last 40 lines of the log ----"
@@ -38,7 +38,7 @@ jobs:
 
       - name: Rename APK
         run: |
-          APK=$(find app/build/outputs/apk/github/debug -name "*.apk" | head -n 1)
+          APK=$(find app/build/outputs/apk/github/release -name "*.apk" | head -n 1)
           echo "Found APK: $APK"
           cp "$APK" "EVAPLAY.apk"
           AMZ=$(find app/build/outputs/apk/amazon/release -name "*.apk" | head -n 1)
@@ -50,7 +50,7 @@ jobs:
         continue-on-error: true
         with:
           retention-days: 1
-          name: EVAPLAY-debug-apk
+          name: EVAPLAY-apk
           path: EVAPLAY.apk
 
       - name: Publish release
